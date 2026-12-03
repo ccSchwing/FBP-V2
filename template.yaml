@@ -343,7 +343,7 @@ Resources:
       CompatibleRuntimes:
         - python3.12
     Metadata:
-      BuildMethod: python3.12
+      BuildMethod: makefile
 
   FBPBlockChainLayer:
     Type: AWS::Serverless::LayerVersion
@@ -1171,7 +1171,7 @@ Resources:
                   - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${Year}-FBP-Users
                   - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${Year}-Log
                   - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${Year}-FBP-Config
-                  - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${Year}-FBP-Weekly-Results
+                  - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${Year}-FBP-Weekly-Results-v2
                   - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${Year}-FBP-Weekly-Results/index/${FBPWeeklyResultsWeekIndexName}
 
         - PolicyName: XRayPolicy

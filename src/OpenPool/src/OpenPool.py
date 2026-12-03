@@ -122,45 +122,45 @@ def generate_picksheet_pdf(week):
 def do_openPool():
     try:
         week = getCurrentWeek()
-        week=str(week)
+        weekStr=str(week)
         open_pool_status_check()
-        BC.add_block(data = "open_pool_status_check completed", week=week, email="fbpadmin@my-fbp.com", event="openPool")
+        BC.add_block(data = "open_pool_status_check completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         ##
         # This where you need to call SettleFinalScores before proceeding with the rest of the open pool logic.
         # Then you have all spreads and final scores ready for import.
         ##
         invoke_settle_final_scores()
-        BC.add_block(data = "invoke_settle_final_scores completed", week=week, email="fbpadmin@my-fbp.com", event="openPool")
+        BC.add_block(data = "invoke_settle_final_scores completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         invoke_import_spreads_and_final_scores()
-        BC.add_block(data = "invoke_import_spreads_and_final_scores completed", week=week, email="fbpadmin@my-fbp.com", event="openPool")
+        BC.add_block(data = "invoke_import_spreads_and_final_scores completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         invoke_calc_weekly_results()
-        BC.add_block(data = "invoke_calc_weekly_results completed", week=week, email="fbpadmin@my-fbp.com", event="openPool")
+        BC.add_block(data = "invoke_calc_weekly_results completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         invoke_update_weekly_results()
-        BC.add_block(data = "invoke_update_weekly_results completed", week=week, email="fbpadmin@my-fbp.com", event="openPool")
+        BC.add_block(data = "invoke_update_weekly_results completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         invoke_update_total_correct_and_incorrect_picks()
-        BC.add_block(data = "invoke_update_total_correct_and_incorrect_picks completed", week=week, email="fbpadmin@my-fbp.com", event="openPool")
+        BC.add_block(data = "invoke_update_total_correct_and_incorrect_picks completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         invoke_advanced_messaging_service()
-        BC.add_block(data = "invoke_advanced_messaging_service completed", week=week, email="fbpadmin@my-fbp.com", event="openPool")
+        BC.add_block(data = "invoke_advanced_messaging_service completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         set_pool_open()
         ##
-        BC.add_block(data = "set_pool_open completed", week=week, email="fbpadmin@my-fbp.com", event="openPool")
+        BC.add_block(data = "set_pool_open completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         ##
         # If I generate spreads here, I don't need to worry about the current week being set to last week.
         ##
         generate_spreads_for_new_week()
-        BC.add_block(data = "generate_spreads_for_new_week completed", week=week, email="fbpadmin@my-fbp.com", event="openPool")
+        BC.add_block(data = "generate_spreads_for_new_week completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         import_spreads_and_final_scores_for_new_week()
-        BC.add_block(data = "import_spreads_and_final_scores_for_new_week completed", week=week, email="fbpadmin@my-fbp.com", event="openPool")
+        BC.add_block(data = "import_spreads_and_final_scores_for_new_week completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         try:
-            pdfWeek=getCurrentWeek()
-            if pdfWeek is None:
-                raise RuntimeError("Current week is not set. Cannot generate picksheet PDF.")
+            pdfWeek = int(week) + 1
             pdf_result = generate_picksheet_pdf(pdfWeek)
             logging.info(f"Picksheet PDF generated: {pdf_result}")
-            BC.add_block(data = "generate_picksheet_pdf completed", week=pdfWeek, email="fbpadmin@my-fbp.com", event="openPool")
+            pdfWeekStr=str(pdfWeek)
+            BC.add_block(data = "generate_picksheet_pdf completed", week=pdfWeekStr, email="fbpadmin@my-fbp.com", event="openPool")
         except Exception as e:
             logging.exception(f"Error generating picksheet PDF: {e}")  # Non-fatal
-            BC.add_block(data = f"Error generating picksheet PDF: {e}", week=pdfWeek, email="fbpadmin@my-fbp.com", event="openPool")
+            pdfWeek=str(pdfWeek)
+            BC.add_block(data = f"Error generating picksheet PDF: {e}", week=pdfWeekStr, email="fbpadmin@my-fbp.com", event="openPool")
     except RuntimeError as e:
         logging.error(f"openPool halted: {e}")
         fbpLog("fbpadmin@my-fbp.com", "openPool", f"openPool halted: {e}", "ERROR")

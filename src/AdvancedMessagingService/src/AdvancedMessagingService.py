@@ -53,19 +53,26 @@ def _is_opted_in(value: Any) -> bool:
 ##
 def _get_winner() -> Optional[str]:
     """Get the weekly winner's email for the current week."""
-    winners_table_name = os.environ.get('FBPWeeklyResultsTableName', default='2026-FBP-Weekly-Results')
+    winners_table_name = os.environ.get('FBPWeeklyResultsTableNamev2', default='2026-FBP-Weekly-Results-v2')
     if not winners_table_name:
-        logger.info("FBPWeeklyResultsTableName not set; cannot get winner")
+        logger.info("FBPWeeklyResultsTableNamev2 not set; cannot get winner")
         return None
     try:
+        week = getCurrentWeek()
+        ## Filter by the current week to avoid selecting a winner from another week.
         table = boto3.resource('dynamodb').Table(winners_table_name)
+        logger.info(f"_get_winner: scanning for week={week!r} (type={type(week).__name__})")
         response = table.scan(
-            FilterExpression='#win = :w',
-            ExpressionAttributeNames={'#win': 'winner'},
-            ExpressionAttributeValues={':w': True},
-            ProjectionExpression='email'
+            FilterExpression='#win = :w AND #week = :week',
+            # ExpressionAttributeNames={'#win': 'winner', '#week': 'week'},
+            ExpressionAttributeValues={':w': True, ':week': decimal.Decimal(week)},
+            ProjectionExpression='email, #week, #win',
+            ExpressionAttributeNames={'#win': 'winner', '#week': 'week'}
         )
-        return response.get('Items', [{}])[0].get('email')
+        logger.info(f"_get_winner: all winner=True items (no week filter): {response.get('Items', [])}")
+        items = response.get('Items', [])
+        email = items[0].get('email') if items else None
+        return email if isinstance(email, str) else None
     except Exception as e:
         logger.warning("Failed to get weekly winner", extra={"error": str(e)})
         return None
@@ -78,7 +85,8 @@ def _get_user_display_name(email: str) -> Optional[str]:
     try:
         table = boto3.resource('dynamodb').Table(users_table_name)
         response = table.get_item(Key={'email': email}, ProjectionExpression='displayName')
-        return response.get('Item', {}).get('displayName')
+        display_name = response.get('Item', {}).get('displayName')
+        return display_name if isinstance(display_name, str) else None
     except Exception as e:
         logger.warning("Failed to get user displayName", extra={"error": str(e), "email": email})
         return None
@@ -168,6 +176,7 @@ class EmailService:
                     if not year:
                         raise ValueError("YEAR environment variable not set")
                     week=getCurrentWeek()
+                    week=week+1
                     if not week:
                         raise ValueError("Current week could not be determined")
                     users = self._get_bulk_users('emailPickSheet', channel="email")
@@ -217,11 +226,17 @@ class EmailService:
                         fbpLog(winner_email, "WeeklyWinner", "Weekly Winner Announcement Sent", "INFO")
                     else:
                         logger.info("No weekly winner found")
-                    users = _get_all_users(channel="email") or []
+                        raise RuntimeError("No weekly winner found")
+                    #
+                    # This is a hack shown below.  I don't have weeklywinner opt-out.
+                    users = self._get_bulk_users('emailGridSheet', channel="email")
                     if not users:
                         logger.info("No users found for weekly winner announcement")
                     for user in users:
-                        self._send_one(user["email"], content_generator, data, message_type)
+                        email = user.get("email")
+                        if not isinstance(email, str) or not email:
+                            raise ValueError("User email must be a non-empty string")
+                        self._send_one(email, content_generator, data, message_type)
                     return MessagingResponse(success=True, channel="email", message_type=message_type,
                                             recipient=recipient, message_id=f"bulk:{len(users)}")
                 case MessageType.ADHOC:
@@ -231,7 +246,10 @@ class EmailService:
                     else:
                         for user in users:
                             user_data = {**data, "user_name": user.get("firstName")}
-                            self._send_one(user["email"], content_generator, data, message_type)
+                            email = user.get("email")
+                            if not isinstance(email, str) or not email:
+                                raise ValueError("User email must be a non-empty string")
+                            self._send_one(email, content_generator, data, message_type)
                     return MessagingResponse(success=True, channel="email", message_type=message_type,
                                             recipient=recipient, message_id=f"bulk:{len(users)}")
                 case _:
@@ -249,7 +267,8 @@ class EmailService:
         try:
             table = boto3.resource('dynamodb').Table(users_table_name)
             response = table.get_item(Key={'email': email}, ProjectionExpression='firstName')
-            return response.get('Item', {}).get('firstName')
+            first_name = response.get('Item', {}).get('firstName')
+            return first_name if isinstance(first_name, str) else None
         except Exception as e:
             logger.warning("Failed to get user firstName", extra={"error": str(e), "email": email})
             return None
@@ -375,6 +394,7 @@ class EmailService:
     def _picksheet_content(self, data: Dict[str, Any]) -> tuple:
         user_name = data.get('user_name', 'User')
         week=getCurrentWeek()
+        week=week+1
         if week is None:
             raise ValueError("Current week could not be determined")
         ##

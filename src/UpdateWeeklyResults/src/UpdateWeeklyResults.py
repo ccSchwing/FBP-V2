@@ -439,19 +439,30 @@ def updateWeeklyUserResults(allUserPicks: List[Dict[str, Any]], resultsTable: An
     # now you can set the Winner field for each user in the
     # FBP_WEEKLY_RESULTS_TABLE based on the number of correct picks for the week.
     ##
+    userResponse=usersTable.scan(
+        FilterExpression=Attr('userType').eq('user')
+    )
+    users = userResponse.get('Items', [])
+    ##
+    # create a list of users email addresses for quick lookup
+    userEmails = [user['email'] for user in users]
+    
     # Make sure to filter the scan for the current week and only update the winner for the current week.
     response = resultsTable.scan(
         FilterExpression=Attr('week').eq(Decimal(week))
     )
+
     items = response['Items']
+    items = [item for item in items if item['email'] in userEmails]
     max_item = max(items, key=lambda x: x.get('correctpicks', 0))
     email = max_item['email']
     weekEnding = max_item['weekEnding']
-    resultsTable.update_item(
-        Key={'email': email, 'weekEnding': weekEnding},
-        UpdateExpression="SET #Winner = :w",
-        ExpressionAttributeNames={'#Winner': 'winner'},
-        ExpressionAttributeValues={':w': True}
+    if any(user['email'] == email and user['userType'] == 'user' for user in users):
+        resultsTable.update_item(
+            Key={'email': email, 'weekEnding': weekEnding},
+            UpdateExpression="SET #Winner = :w",
+            ExpressionAttributeNames={'#Winner': 'winner'},
+            ExpressionAttributeValues={':w': True}
     )
     # Increment the total wins for the winner in the FBP_USERS_TABLE
     try:

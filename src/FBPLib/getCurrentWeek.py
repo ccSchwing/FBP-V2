@@ -16,11 +16,11 @@ def getCurrentWeek():
     dynamodb = boto3.resource('dynamodb')
     table = dynamodb.Table(FBP_CONFIG_TABLE_NAME)
     try:
-        response = table.scan()
+        response = table.scan(ConsistentRead=True)
         items = response.get('Items', [])
 
         while 'LastEvaluatedKey' in response:
-            response = table.scan(ExclusiveStartKey=response['LastEvaluatedKey'])
+            response = table.scan(ConsistentRead=True, ExclusiveStartKey=response['LastEvaluatedKey'])
             items.extend(response.get('Items', []))
 
         if not items:
