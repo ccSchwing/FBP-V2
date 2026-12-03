@@ -11,8 +11,8 @@ from boto3.dynamodb.conditions import Attr
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver, Response
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
 from boto3.dynamodb.conditions import Key
-from FBPLibfbpLog import fbpLog
-from FBPLibgetCurrentWeek import getCurrentWeek
+from FBPLib.fbpLog import fbpLog
+from FBPLib.getCurrentWeek import getCurrentWeek
 
 from mypy_boto3_dynamodb import DynamoDBServiceResource
 

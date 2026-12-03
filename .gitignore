@@ -107,4 +107,4 @@ Thumbs.db
 .amplify
 amplify_outputs*
 amplifyconfiguration*
-\n# FBPLib is synced into FBPLib-Layer at build time - not a source of truth\nsrc/FBPLib-Layer/FBPLib/
+\n# FBPLib.is synced into FBPLib-Layer at build time - not a source of truth\nsrc/FBPLib-Layer/FBPLib/

@@ -10,8 +10,8 @@ from botocore.exceptions import ClientError
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver, Response
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
 
-from FBPLibdecimalDefault import decimal_default
-from FBPLibgetCurrentWeek import getCurrentWeek
+from FBPLib.decimalDefault import decimal_default
+from FBPLib.getCurrentWeek import getCurrentWeek
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)

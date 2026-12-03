@@ -2,7 +2,7 @@ import json
 import boto3
 from decimal import Decimal
 from botocore.exceptions import ClientError
-from FBPLibfbpLog import fbpLog
+from FBPLib.fbpLog import fbpLog
 
 def lambda_handler(event, context):
     """

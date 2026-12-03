@@ -8,7 +8,7 @@ from typing import Any
 from botocore.exceptions import ClientError
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver, Response
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
-from FBPLibfbpLog import fbpLog
+from FBPLib.fbpLog import fbpLog
 
 
 '''

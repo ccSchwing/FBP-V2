@@ -13,8 +13,8 @@ from botocore.exceptions import ClientError
 from boto3.dynamodb.conditions import Attr
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
-from FBPLibfbpLog import fbpLog
-from fbplib import getCurrentWeek
+from FBPLib.fbpLog import fbpLog
+from FBPLib.getCurrentWeek import getCurrentWeek
 
 
 '''
@@ -55,7 +55,7 @@ def getWeeklyResults():
             return int(value) if value % 1 == 0 else float(value)
         raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
 
-    week=getCurrentWeek.getCurrentWeek()
+    week=getCurrentWeek()
     if week is None:
         fbpLog("fbpadmin@my-fbp.com", "GetWeeklyResults", "Could not determine current week", "ERROR")
         return {

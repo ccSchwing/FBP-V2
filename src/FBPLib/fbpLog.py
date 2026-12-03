@@ -5,7 +5,7 @@ import pytz
 from decimal import Decimal
 from botocore.exceptions import ClientError
 import logging
-from fbplib import getCurrentWeek
+from FBPLib.getCurrentWeek import getCurrentWeek
 
 logging.basicConfig(format='%(levelname)s %(message)s')
 logger = logging.getLogger()
@@ -20,7 +20,7 @@ def fbpLog(email, action, details, level, week=None):
     now = datetime.datetime.now(pytz_tz).strftime('%Y-%m-%d %H:%M:%S')
     now_est = datetime.datetime.now(pytz_tz).strftime('%m-%d-%Y %H:%M:%S')
     logger.info(f"Logging action: {action} for email: {email} with details: {details} at {now}")
-    week=getCurrentWeek.getCurrentWeek() if week is None else week
+    week=getCurrentWeek() if week is None else week
     # console_log_entry = f"[{now}] [Week {week}] [{level.upper()}] [{email}] {action} - {details}"
     # logger.info(console_log_entry)
     

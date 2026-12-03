@@ -12,8 +12,8 @@ from botocore.exceptions import ClientError
 from boto3.dynamodb.conditions import Attr
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
-from FBPLibfbpLog import fbpLog
-from fbplib import getCurrentWeek
+from FBPLib.fbpLog import fbpLog
+from FBPLib.import getCurrentWeek
 
 
 '''

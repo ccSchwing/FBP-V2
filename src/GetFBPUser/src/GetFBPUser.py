@@ -6,8 +6,7 @@ from decimal import Decimal
 from botocore.exceptions import ClientError
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
-import fbplib
-from FBPLibfbpLog import fbpLog
+from FBPLib.fbpLog import fbpLog
 
 
 '''

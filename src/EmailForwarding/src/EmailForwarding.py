@@ -10,7 +10,7 @@ from email.mime.text import MIMEText
 from email.mime.base import MIMEBase
 from email import encoders
 import logging
-from FBPLibfbpLog import fbpLog
+from FBPLib.fbpLog import fbpLog
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)

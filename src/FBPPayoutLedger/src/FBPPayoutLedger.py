@@ -9,9 +9,9 @@ from botocore.exceptions import ClientError
 from boto3.dynamodb.conditions import Attr, Key
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver, Response
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
-from FBPLibdecimalDefault import decimal_default
-from FBPLibfbpLog import fbpLog
-from FBPLibgetCurrentWeek import getCurrentWeek
+from FBPLib.decimalDefault import decimal_default
+from FBPLib.fbpLog import fbpLog
+from FBPLib.getCurrentWeek import getCurrentWeek
 from datetime import datetime, timezone
 
 

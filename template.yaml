@@ -2595,3 +2595,8 @@ Outputs:
     Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod/addFBPUser
     Export:
       Name: !Sub ${AWS::StackName}-AddFBPUserHttpApi
+  FBPLibLayer:
+    Description: FBPLib.Lambda Layer
+    Value: !Ref FBPLibLayer
+    Export:
+      Name: !Sub ${AWS::StackName}-FBPLibLayer
