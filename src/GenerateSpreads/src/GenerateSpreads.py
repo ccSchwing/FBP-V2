@@ -12,7 +12,7 @@ import boto3
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
 from datetime import datetime, timezone, date, timedelta
-from fbplib.getCurrentWeek import getCurrentWeek
+from FBPLibgetCurrentWeek import getCurrentWeek
 
 
 cors_config = CORSConfig(

@@ -5,7 +5,7 @@ import base64
 from datetime import datetime, timezone
 from urllib.parse import parse_qs
 import logging
-from fbplib.fbpLog import fbpLog
+from FBPLibfbpLog import fbpLog
 
 # Initialize outside handler for connection reuse
 dynamodb = boto3.resource('dynamodb')

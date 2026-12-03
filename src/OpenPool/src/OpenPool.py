@@ -3,8 +3,8 @@ import json
 import os
 import logging
 from botocore.exceptions import ClientError
-from fbplib.fbpLog import fbpLog
-from fbplib.getCurrentWeek import getCurrentWeek
+from FBPLib.fbpLog import fbpLog
+from FBPLib.getCurrentWeek import getCurrentWeek
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
 from fbpblockchain.blockchain import Blockchain as BChainClass

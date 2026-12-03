@@ -7,8 +7,8 @@ import csv
 import io
 import boto3
 from botocore.exceptions import ClientError
-from fbplib.fbpLog import fbpLog
-from fbplib.getCurrentWeek import getCurrentWeek
+from FBPLibfbpLog import fbpLog
+from FBPLibgetCurrentWeek import getCurrentWeek
 ##
 # Import json data from s3 bucket and update 2025-Schedule dynamoDb table
 ##

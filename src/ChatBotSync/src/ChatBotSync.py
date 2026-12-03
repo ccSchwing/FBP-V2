@@ -6,7 +6,7 @@ import json
 from datetime import datetime
 from decimal import Decimal
 import logging
-from fbplib.getCurrentWeek import getCurrentWeek
+from FBPLibgetCurrentWeek import getCurrentWeek
 from fbpblockchain.blockchain import Blockchain
 
 logger = logging.getLogger()

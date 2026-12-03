@@ -7,7 +7,7 @@ from dataclasses import dataclass, asdict
 from botocore.exceptions import ClientError
 from aws_lambda_powertools import Logger, Tracer, Metrics
 from aws_lambda_powertools.metrics import MetricUnit
-from fbplib.fbpLog import fbpLog
+from FBPLibfbpLog import fbpLog
 
 logger = Logger()
 tracer = Tracer()

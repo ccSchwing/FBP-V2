@@ -42,7 +42,7 @@ import urllib.request
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
 from datetime import datetime, timezone
-from fbplib.getCurrentWeek import getCurrentWeek
+from FBPLibgetCurrentWeek import getCurrentWeek
 
 import boto3
 

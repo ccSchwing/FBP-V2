@@ -11,8 +11,8 @@ from botocore.exceptions import ClientError
 import decimal
 from aws_lambda_powertools import Logger, Tracer, Metrics
 from aws_lambda_powertools.metrics import MetricUnit
-from fbplib.fbpLog import fbpLog
-from fbplib.getCurrentWeek import getCurrentWeek
+from FBPLib.fbpLog import fbpLog
+from FBPLib.getCurrentWeek import getCurrentWeek
 
 logger = Logger()
 tracer = Tracer()
@@ -229,7 +229,7 @@ class EmailService:
                         raise RuntimeError("No weekly winner found")
                     #
                     # This is a hack shown below.  I don't have weeklywinner opt-out.
-                    users = self._get_bulk_users('emailGridSheet', channel="email")
+                    users = _get_all_users(channel="email") or []
                     if not users:
                         logger.info("No users found for weekly winner announcement")
                     for user in users:

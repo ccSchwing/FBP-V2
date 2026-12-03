@@ -10,8 +10,8 @@ from typing import Any, Dict
 from botocore.exceptions import ClientError
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig, ProxyEventType
-from fbplib.fbpLog import fbpLog
-from fbplib.getCurrentWeek import getCurrentWeek
+from FBPLibfbpLog import fbpLog
+from FBPLibgetCurrentWeek import getCurrentWeek
 from fbpblockchain.blockchain import Blockchain as Blockchain
 
 

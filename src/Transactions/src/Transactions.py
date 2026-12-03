@@ -5,12 +5,12 @@ import json
 import uuid
 import logging
 from datetime import datetime, timezone
-from fbplib.fbpLog import fbpLog
+from FBPLibfbpLog import fbpLog
 from botocore.exceptions import ClientError
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
-from fbplib.fbpLog import fbpLog
-from fbplib.getCurrentWeek import getCurrentWeek
+from FBPLibfbpLog import fbpLog
+from FBPLibgetCurrentWeek import getCurrentWeek
 
 logging.basicConfig(format='%(levelname)s %(message)s')
 logger = logging.getLogger()
