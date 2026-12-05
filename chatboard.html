@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat Board</title>
+<style>
+  /* ---------- Adjust these styles to match your app's look ---------- */
+  .chatboard {
+    display: flex;
+    flex-direction: column;
+    height: 480px;            /* or whatever fits your layout */
+    max-width: 640px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: system-ui, sans-serif;
+    background: #fff;
+  }
+  .chatboard-header {
+    padding: 8px 12px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #ddd;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chatboard-status { font-size: 12px; font-weight: 400; color: #888; }
+  .chatboard-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+  }
+  .cb-msg { margin-bottom: 10px; line-height: 1.4; }
+  .cb-meta { font-size: 12px; color: #777; }
+  .cb-author { font-weight: 600; color: #333; }
+  .cb-body { white-space: pre-wrap; word-break: break-word; }
+  .chatboard-error {
+    padding: 6px 12px;
+    background: #fdecea;
+    color: #b3261e;
+    font-size: 13px;
+    display: none;
+  }
+  .chatboard-form {
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px;
+    border-top: 1px solid #ddd;
+    background: #fafafa;
+  }
+  .chatboard-form input[type="text"] {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .chatboard-form button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background: #6d4aff;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .chatboard-form button:disabled { opacity: 0.5; cursor: default; }
+</style>
+</head>
+<body>
+
+<!-- Drop this container anywhere in your existing page -->
+<div class="chatboard" id="chatboard">
+  <div class="chatboard-header">
+    <span>Discussion</span>
+    <span class="chatboard-status" id="cb-status"></span>
+  </div>
+  <div class="chatboard-messages" id="cb-messages"></div>
+  <div class="chatboard-error" id="cb-error"></div>
+  <form class="chatboard-form" id="cb-form">
+    <input type="text" id="cb-input" maxlength="1000"
+           placeholder="Type a comment…" autocomplete="off">
+    <button type="submit" id="cb-send">Send</button>
+  </form>
+</div>
+
+<!-- Authentication is handled by your existing /js/auth.js module,
+     the same one your pages already use for ensureAuthenticated().
+     No separate UserManager is created here. -->
+<script type="module">
+/* =====================================================================
+ * Chat board client — talks to your API Gateway backend.
+ *
+ * Expected API (you'll create these endpoints, both behind a Cognito
+ * JWT authorizer):
+ *
+ *   GET  {API_BASE}/messages?roomId=<room>&after=<epoch-ms>&limit=<n>
+ *        -> 200 { "messages": [
+ *              { "id": "abc123", "author": "Chuck", "text": "hi",
+ *                "ts": 1715000000000 } ] }
+ *        (ts = epoch milliseconds; messages sorted ascending)
+ *
+ *   POST {API_BASE}/messages
+ *        body: { "roomId": "general", "text": "hi" }
+ *        headers: Authorization: Bearer <access token>
+ *        -> 201 { "id": "...", "author": "...", "text": "...", "ts": ... }
+ *
+ * Set API_BASE below; identity comes from /js/auth.js.
+ * ===================================================================== */
+
+import { auth } from "/js/auth.js";
+
+const API_BASE = "https://YOUR-API-ID.execute-api.us-east-1.amazonaws.com/prod";
+/*https://my-fbp.com/prod/getFBPUserPython*/
+//
+// Use the normal methods for getting the Lambda URL
+//
+
+const ROOM_ID = "general";          // if you support multiple rooms, adjust
+                                    // the Lambda to filter by room.
+
+/* Return the author name and access token, or nulls if not signed in.
+ *
+ * Uses your app's shared auth module. auth.ensureAuthenticated()
+ * triggers the sign-in/refresh flow if needed (same guarantee your
+ * other pages rely on), so this never races with token expiry.
+ *
+ * NOTE on the user object shape: this assumes auth.getUser() returns
+ * the oidc-client-ts User, so the token is user.access_token and the
+ * display name is in user.profile. If your auth.js wraps the user
+ * differently (e.g. exposes .accessToken or a name directly), adjust
+ * the two marked lines below. */
+async function getIdentity() {
+  await auth.ensureAuthenticated();
+  const user = await auth.getUser();
+  if (!user || user.expired) return { name: null, token: null };
+
+  return {
+    name: user.profile.preferred_username ||        // <-- ADAPT if your
+          user.profile.email ||                     // <-- auth.js exposes
+          user.profile.phone_number ||              // <-- a different
+          user.profile["cognito:username"] ||       // <-- shape
+          "member",
+    token: user.access_token   // ACCESS token, not the ID token
+  };
+}
+
+/* ------------------------- tunables ------------------------- */
+const BASE_INTERVAL_MS = 3000;   // normal poll interval
+const FAST_INTERVAL_MS = 1000;   // right after a message arrives
+const IDLE_INTERVAL_MS = 30000;  // ceiling after a quiet period
+const IDLE_AFTER_MS    = 120000; // mark idle after 2 min of no new msgs
+const SEND_COOLDOWN_MS = 1500;   // simple client-side rate limit
+
+/* ------------------------- state ------------------------- */
+let lastTs = 0;                  // newest message ts we've seen
+let currentInterval = BASE_INTERVAL_MS;
+let lastNewMessageAt = 0;
+let lastSentAt = 0;
+let pollInFlight = false;
+
+/* ------------------------- elements ------------------------- */
+const messagesEl = document.getElementById("cb-messages");
+const formEl     = document.getElementById("cb-form");
+const inputEl    = document.getElementById("cb-input");
+const sendBtn    = document.getElementById("cb-send");
+const statusEl   = document.getElementById("cb-status");
+const errorEl    = document.getElementById("cb-error");
+
+/* ------------------------- helpers ------------------------- */
+function showError(msg) {
+  errorEl.textContent = msg;
+  errorEl.style.display = "block";
+}
+function clearError() {
+  errorEl.style.display = "none";
+}
+function setStatus(text) {
+  statusEl.textContent = text;
+}
+function escapeHtml(s) {
+  const d = document.createElement("div");
+  d.textContent = s;               // browser escapes it for us
+  return d.innerHTML;
+}
+function scrollToBottom(force) {
+  const nearBottom =
+    messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 80;
+  if (force || nearBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+/* ------------------------- rendering ------------------------- */
+function renderMessage(m) {
+  const div = document.createElement("div");
+  div.className = "cb-msg";
+  const time = new Date(m.ts).toLocaleTimeString([], {
+    hour: "2-digit", minute: "2-digit"
+  });
+  div.innerHTML =
+    '<span class="cb-meta"><span class="cb-author">' +
+      escapeHtml(m.author) + '</span> · ' + time + '</span>' +
+    '<div class="cb-body">' + escapeHtml(m.text) + '</div>';
+  messagesEl.appendChild(div);
+}
+
+/* ------------------------- polling ------------------------- */
+async function poll() {
+  if (pollInFlight) { scheduleNext(); return; }
+  pollInFlight = true;
+  try {
+    // Once again, use the normal means to construct the API URL for fetching messages
+    const url = `${API_BASE}/messages?roomId=${encodeURIComponent(ROOM_ID)}&after=${lastTs}&limit=50`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    clearError();
+
+    if (data.messages && data.messages.length > 0) {
+      const isEmpty = messagesEl.children.length === 0;
+      for (const m of data.messages) {
+        renderMessage(m);
+        if (m.ts > lastTs) lastTs = m.ts;
+      }
+      lastNewMessageAt = Date.now();
+      currentInterval = FAST_INTERVAL_MS;      // conversation is hot
+      scrollToBottom(isEmpty);
+    } else {
+      // Quiet: back off gradually toward the idle ceiling
+      if (Date.now() - lastNewMessageAt > IDLE_AFTER_MS &&
+          currentInterval < IDLE_INTERVAL_MS) {
+        currentInterval = Math.min(currentInterval * 2, IDLE_INTERVAL_MS);
+      }
+    }
+    setStatus("");
+  } catch (err) {
+    setStatus("offline — retrying…");
+    currentInterval = Math.max(currentInterval, 5000);  // back off on errors
+  } finally {
+    pollInFlight = false;
+    scheduleNext();
+  }
+}
+
+function scheduleNext() {
+  setTimeout(poll, document.hidden ? IDLE_INTERVAL_MS : currentInterval);
+}
+
+/* Pause heavy polling when the tab is hidden; browsers throttle timers
+ * anyway, but this keeps it intentional and cheap. */
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    currentInterval = BASE_INTERVAL_MS;   // user came back — refresh fast
+    poll();                               // don't wait for the timer
+  }
+});
+
+/* ------------------------- sending ------------------------- */
+formEl.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = inputEl.value.trim();
+  if (!text) return;
+
+  const now = Date.now();
+  if (now - lastSentAt < SEND_COOLDOWN_MS) {
+    showError("Please wait a moment before sending again.");
+    return;
+  }
+
+  sendBtn.disabled = true;
+  try {
+    const identity = await getIdentity();   // fresh token on every send
+    if (!identity.name || !identity.token) {
+      showError("Your session has expired — please sign in again.");
+      return;
+    }
+
+    const res = await fetch(`${API_BASE}/messages`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + identity.token
+      },
+      body: JSON.stringify({ roomId: ROOM_ID, text })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const saved = await res.json();
+
+    // Show our own message immediately; don't wait for the next poll.
+    renderMessage(saved);
+    if (saved.ts > lastTs) lastTs = saved.ts;
+    scrollToBottom(true);
+
+    inputEl.value = "";
+    inputEl.focus();
+    lastSentAt = now;
+    clearError();
+    lastNewMessageAt = now;
+    currentInterval = FAST_INTERVAL_MS;
+    poll();                                // sync immediately with others
+  } catch (err) {
+    showError("Couldn't send your message. Please try again.");
+  } finally {
+    sendBtn.disabled = false;
+  }
+});
+
+/* ------------------------- boot ------------------------- */
+poll();
+</script>
+</body>
+</html>
