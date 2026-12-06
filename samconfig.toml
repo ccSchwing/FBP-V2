@@ -1,6 +1,8 @@
 version = 0.1
 [default.build.parameters]
-use_container = true
+## use_container = true
+## May not need a container
+use_container = false
 no_cached = true
 
 [default.deploy.parameters]
