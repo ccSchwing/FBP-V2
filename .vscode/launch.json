@@ -10,7 +10,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug GetAllFBPPicks",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GetAllFBPPicks/src",
@@ -27,7 +27,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug CalcWeeklyResults",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/CalcWeeklyResults/src",
@@ -44,7 +44,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug CalcPartialResults",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/CalcPartialResults/src",
@@ -61,7 +61,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug GeneratePicksheetPdf",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/OpenPool/src",
@@ -78,7 +78,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug UpdatePartialWeeklyResults",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/UpdatePartialWeeklyResults/src",
@@ -95,7 +95,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug GetStandings",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GetStandings/src",
@@ -112,7 +112,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug TeamRecord",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/TeamRecord/src",
@@ -129,7 +129,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug GetTeamRecords",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GetTeamRecords/src",
@@ -146,7 +146,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to ImportSpreadsAndFinalScores",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/ImportSpreadsAndFinalScores/src",
@@ -164,7 +164,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to UpdateTeamRecords",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/UpdateTeamRecords/src",
@@ -182,7 +182,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to BlockChainUtils (blockchainSearch)",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/BlockchainUtils/src",
@@ -201,7 +201,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to BlockChainUtils (blockchainSearch)",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/BlockchainUtils/src",
@@ -219,7 +219,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to BlockChainUtils (blockchainAttributes)",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/BlockchainUtils/src",
@@ -237,7 +237,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to StoreSMSVerificationCode",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/StoreSMSVerificationCode/src",
@@ -254,7 +254,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to GetSMSVerificationCode",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GetSMSVerificationCode/src",
@@ -271,7 +271,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to FaceBookPost",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/FaceBook/src",
@@ -288,7 +288,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to FBPPayoutLedger",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/FBPPayoutLedger/src",
@@ -305,7 +305,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to FBPPayoutLedger (payout)",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/FBPPayoutLedger/src",
@@ -322,7 +322,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to FBPPayoutLedger (get records)",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/FBPPayoutLedger/src",
@@ -339,7 +339,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to CalcWeeklyResults",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/CalcWeeklyResults/src",
@@ -356,7 +356,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to OpenPool",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/OpenPool/src",
@@ -375,7 +375,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to OpenPool (OPupdateTotalCorrectAndIncorrectPicks)",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/OpenPool/src",
@@ -394,7 +394,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to ClosePool",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/ClosePool/src",
@@ -411,7 +411,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to SetPoolStatus_to_Closed",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/SetPoolStatus/src",
@@ -428,7 +428,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to SetPoolStatus_to_Open",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/SetPoolStatus/src",
@@ -445,7 +445,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to ValidatePicks",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/SaveFBPPicks/src",
@@ -462,7 +462,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to GetUserStatus",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GetUserStatus/src",
@@ -479,7 +479,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to GetWeeklyResults",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GetWeeklyResults/src",
@@ -513,7 +513,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to QueryFBPLogs",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/QueryFBPLogs/src",
@@ -530,7 +530,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to AdvancedEmailService Welcome",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/AdvancedEmailService/src",
@@ -547,7 +547,7 @@
         "port": 5678
       },
           "preLaunchTask": "Attach to AdvancedMessagingService Winner",
-          "postDebugTask": "Cleanup",
+          "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/AdvancedMessagingService/src",
@@ -564,7 +564,7 @@
         "port": 5678
       },
           "preLaunchTask": "Attach to AdvancedMessagingService AdHoc SMS or Email",
-          "postDebugTask": "Cleanup",
+          "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/AdvancedMessagingService/src",
@@ -581,7 +581,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to AdvancedMessagingService Gridsheet Email",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/AdvancedMessagingService/src",
@@ -598,7 +598,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to AdvancedMessagingService Gridsheet SMS",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/AdvancedMessagingService/src",
@@ -615,7 +615,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to AdvancedMessagingService Welcome",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/AdvancedMessagingService/src",
@@ -632,7 +632,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to AdvancedMessagingService Picksheet",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/AdvancedMessagingService/src",
@@ -652,7 +652,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to ChatBot",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/ChatBot/src",
@@ -669,7 +669,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to HTMLtoPDF",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/HTMLtoPDF/src",
@@ -686,7 +686,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to ChatBotSync",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/ChatBotSync/src",
@@ -703,7 +703,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to AdvancedMessagingService Reminder",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/AdvancedMessagingService/src",
@@ -720,7 +720,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to AdvancedSMSService",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/AdvancedSMSService/src",
@@ -737,7 +737,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to GetPickSheet",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GetPickSheet/src",
@@ -754,7 +754,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to GetPartialResults",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GetPartialResults/src",
@@ -771,7 +771,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to GetSchedule",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GetSchedule/src",
@@ -788,7 +788,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to ResetDBs",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/ResetDBs/src",
@@ -805,7 +805,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to SaveFBPPicks (Save Picks Event)",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/SaveFBPPicks/src",
@@ -822,7 +822,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to ValidatePicks",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/SaveFBPPicks/src",
@@ -839,7 +839,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to AddFBPUser",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/AddOrUpdateFBPUser/src",
@@ -856,7 +856,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to GetFBPPicks",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GetFBPPicks/src",
@@ -873,7 +873,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug GetPoolOpenEvent",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GetPoolOpen/src",
@@ -890,7 +890,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug EmailForwarding",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/EmailForwarding/src",
@@ -907,7 +907,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to SendEmail",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/SendEmail/src",
@@ -924,7 +924,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to UpdateWeeklyResults",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/UpdateWeeklyResults/src",
@@ -942,7 +942,7 @@
         "port": 5678
       },
       "preLaunchTask": "Attach to UpdateWeeklyResults(updateTotalCorrectAndIncorrectPicks)",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/UpdateWeeklyResults/src",
@@ -953,7 +953,7 @@
       "name": "Python: Local Invoke and Debug SendEmail",
       "type": "debugpy",
       "request": "attach",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/SendEmail/src",
@@ -970,7 +970,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug UpdateWeeklyResults",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/UpdateWeeklyResults/src",
@@ -988,7 +988,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug GenerateSpreads",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GenerateSpreads/src",
@@ -1006,7 +1006,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug SettleFinalScores",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/SettleFinalScores/src",
@@ -1024,7 +1024,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug GetFBPUserEmailAndDisplayName",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GetFBPEmailAndDisplayName/src",
@@ -1041,7 +1041,7 @@
         "port": 5678
       },
       "preLaunchTask": "Debug GetListForEmail",
-      "postDebugTask": "Cleanup",
+      "postDebugTask": "Cleanup and Stop Colima",
       "pathMappings": [
         {
           "localRoot": "${workspaceFolder}/src/GetListForEmail/src",
