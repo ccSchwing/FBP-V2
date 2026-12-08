@@ -36,7 +36,7 @@ def decimal_default(value):
 @app.get("/getAllFBPPicks")
 def getAllFBPPicks():
 
-    week = getCurrentWeek.getCurrentWeek()
+    week = getCurrentWeek()()
     if week is None:
         fbpLog.fbpLog("fbpadmin@my-fbp.com", "GetAllFBPPicks", "Could not determine current week", "ERROR", week)
         logger.error("Could not determine current week")

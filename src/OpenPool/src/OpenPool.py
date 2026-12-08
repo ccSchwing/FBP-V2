@@ -151,7 +151,10 @@ def do_openPool():
         BC.add_block(data = "generate_spreads_for_new_week completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         import_spreads_and_final_scores_for_new_week()
         BC.add_block(data = "import_spreads_and_final_scores_for_new_week completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
+        week=getCurrentWeek()
         try:
+            if not week:
+                raise ValueError("Week is not defined")
             pdfWeek = int(week) + 1
             pdf_result = generate_picksheet_pdf(pdfWeek)
             logging.info(f"Picksheet PDF generated: {pdf_result}")

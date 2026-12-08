@@ -1,4 +1,3 @@
-from calendar import c
 import json
 import os
 from typing import Any
@@ -8,7 +7,7 @@ from botocore.exceptions import ClientError
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
 from FBPLib.fbpLog import fbpLog
-from FBPLib.import getCurrentWeek
+from FBPLib.getCurrentWeek import getCurrentWeek
 
 
 '''
@@ -50,7 +49,7 @@ def calcWeeklyResults():
     logger.info(f"Using FBP Config DynamoDB table: {FBP_CONFIG_TABLE_NAME}")
     config_table = dynamodb.Table(FBP_CONFIG_TABLE_NAME)
 
-    week=getCurrentWeek.getCurrentWeek()
+    week=getCurrentWeek()
     if week is None:
         logger.error("Could not determine current week")
         fbpLog("fbpadmin@my-fbp.com", "CalcWeeklyResultsPython", "Could not determine current week", "ERROR")

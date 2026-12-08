@@ -9,6 +9,8 @@ Globals:
     Environment:
       Variables:
         POWERTOOLS_SERVICE_NAME: FBPService
+  Api:
+   Auth: {}
 Parameters:
   Year:
     Type: String
@@ -73,6 +75,9 @@ Parameters:
   TransactionsTableName:
     Type: String
     Default: Transactions
+  FBPChatTableName:
+    Type: String
+    Default: fbp-chat-table
   # This is the GSI on the new weekly results table to make it easier to query by week.
   # FBPWeeklyResults2025WeekIndexName:
   #   Type: String
@@ -115,6 +120,14 @@ Resources:
     Type: AWS::Serverless::HttpApi
     Properties:
       StageName: prod
+      Auth:
+        Authorizers:
+          ChatAuthorizer:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.us-east-1.amazonaws.com/us-east-1_KSCUrIP04
+              audience:
+                - !Ref AWS::NoValue
       CorsConfiguration:
         AllowHeaders:
           - content-type
@@ -2048,6 +2061,43 @@ Resources:
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
 
+
+  ChatBoard:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-ChatBoard"
+      Runtime: python3.12
+      CodeUri: src/ChatBoard/src/
+      Handler: ChatBoard.handler
+      Environment:
+        Variables:
+          CHAT_TABLE: !Ref FBPChatTableName
+          ARCHIVE_DAYS: "30"
+          TOPIC_CREATION_OPEN: "true"
+          ALLOWED_ORIGIN: https://my-fbp.com
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FBPChatTableName
+      Events:
+        TopicsApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FBPHttpApi
+            Path: /topics
+            Method: ANY
+            Auth:
+              Authorizer: ChatAuthorizer
+        TopicsProxyApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FBPHttpApi
+            Path: /topics/{proxy+}
+            Method: ANY
+            Auth:
+              Authorizer: ChatAuthorizer
+
+
+
   GetPoolOpen:
     Type: AWS::Serverless::Function
     Properties:
@@ -2371,6 +2421,17 @@ Outputs:
     Value: !Ref FBPHttpApi
     Export:
       Name: !Sub ${AWS::StackName}-HttpApiId
+
+  ChatBoardFunctionName:
+    Description: Name of the ChatBoard Lambda function
+    Value: !Ref ChatBoard
+    Export:
+      Name: !Sub ${AWS::StackName}-ChatBoard
+  ChatBoardEndpoint:
+    Description: Endpoint for the ChatBoard API
+    Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/chatboard
+    Export:
+      Name: !Sub ${AWS::StackName}-ChatBoardEndpoint
   GetPartialResultsFunctionName:
     Description: Name of the GetPartialResults Lambda function
     Value: !Ref GetPartialResults

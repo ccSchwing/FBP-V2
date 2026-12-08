@@ -6,8 +6,7 @@ import logging
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger()
-
-def getCurrentWeek():
+def getCurrentWeek() -> int | None:
     FBP_CONFIG_TABLE_NAME = os.environ.get('FBPConfigTableName')
     if not FBP_CONFIG_TABLE_NAME:
         logger.error("FBPConfigTableName environment variable is not set.")
