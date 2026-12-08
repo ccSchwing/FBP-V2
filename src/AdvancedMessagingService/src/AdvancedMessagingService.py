@@ -59,6 +59,9 @@ def _get_winner() -> Optional[str]:
         return None
     try:
         week = getCurrentWeek()
+        if not isinstance(week, int):
+            logger.warning("Cannot get weekly winner: current week is unavailable")
+            return None
         ## Filter by the current week to avoid selecting a winner from another week.
         table = boto3.resource('dynamodb').Table(winners_table_name)
         logger.info(f"_get_winner: scanning for week={week!r} (type={type(week).__name__})")
@@ -175,8 +178,10 @@ class EmailService:
                     year = os.environ.get("YEAR")
                     if not year:
                         raise ValueError("YEAR environment variable not set")
-                    week=getCurrentWeek()
-                    week=week+1
+                    week = getCurrentWeek()
+                    if week is None:
+                        raise ValueError("Current week could not be determined")
+                    week = week + 1
                     if not week:
                         raise ValueError("Current week could not be determined")
                     users = self._get_bulk_users('emailPickSheet', channel="email")
@@ -394,9 +399,9 @@ class EmailService:
     def _picksheet_content(self, data: Dict[str, Any]) -> tuple:
         user_name = data.get('user_name', 'User')
         week=getCurrentWeek()
-        week=week+1
         if week is None:
             raise ValueError("Current week could not be determined")
+        week=week+1
         ##
         # add one to the current week to get the correct week for picks
         ##

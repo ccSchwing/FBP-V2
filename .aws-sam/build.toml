@@ -342,6 +342,15 @@ manifest_hash = ""
 packagetype = "Zip"
 functions = ["GetAllFBPPicks"]
 
+[function_build_definitions.c30b7155-d287-4a19-a105-f8698e38bc51]
+codeuri = "/usr/local/ex/projects/FBP/src/ChatBoard/src"
+runtime = "python3.12"
+architecture = "arm64"
+handler = "ChatBoard.handler"
+manifest_hash = ""
+packagetype = "Zip"
+functions = ["ChatBoard"]
+
 [layer_build_definitions.80153b89-2eca-42ee-a1f3-2c613bcb0671]
 layer_name = "FBPBlockChainLayer"
 codeuri = "/usr/local/ex/projects/FBP/src/FBPBlockChainLayer"
