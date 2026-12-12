@@ -848,6 +848,23 @@
       ]
     },
     {
+      "name": "Python: Attach to GetFBPUser",
+      "type": "debugpy",
+      "request": "attach",
+      "connect": {
+        "host": "localhost",
+        "port": 5678
+      },
+      "preLaunchTask": "Attach to GetFBPUser",
+      "postDebugTask": "Cleanup and Stop Colima",
+      "pathMappings": [
+        {
+          "localRoot": "${workspaceFolder}/src/GetFBPUser/src",
+          "remoteRoot": "/var/task"
+        }
+      ]
+    },
+    {
       "name": "Python: Attach to GetFBPPicks",
       "type": "debugpy",
       "request": "attach",

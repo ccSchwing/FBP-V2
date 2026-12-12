@@ -127,7 +127,7 @@ Resources:
             JwtConfiguration:
               issuer: !Sub https://cognito-idp.us-east-1.amazonaws.com/us-east-1_KSCUrIP04
               audience:
-                - 12ql3f96uu3phqnt5tn9244jm1
+                - 5oqpn67fegod7ibdthr3el78jr
       CorsConfiguration:
         AllowHeaders:
           - content-type

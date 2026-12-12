@@ -22,7 +22,7 @@ logger.info(f"Using DynamoDB table: {USERS_TABLE_NAME}")  # Log the table name b
 fbpLog("fbpadmin@my-fbp.com", "GetFBPUser", "Lambda function initialized", "INFO")
 
 cors_config = CORSConfig(
-    allow_origin="*",  # Or specify your domain like "https://yourdomain.com"
+    allow_origin="https://my-fbp.com",  # Or specify your domain like "https://yourdomain.com"
     allow_headers=["Content-Type", "X-Amz-Date", "Authorization", "X-Api-Key", "X-Amz-Security-Token"],
     max_age=86400,  # Cache preflight for 24 hours
     allow_credentials=False
