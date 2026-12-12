@@ -19,9 +19,9 @@ FBP_USERS_TABLE= os.environ.get('FBPUsersTableName', 'FBP-Users')
 logger.info(f"Using FBP Users DynamoDB table: {FBP_USERS_TABLE}")
 
 cors_config = CORSConfig(
-    allow_origin="*",  # Or specify your domain like "https://yourdomain.com"
+    allow_origin="https://my-fbp.com",
     allow_headers=["Content-Type", "X-Amz-Date", "Authorization", "X-Api-Key", "X-Amz-Security-Token"],
-    max_age=86400,  # Cache preflight for 24 hours
+    max_age=86400,
     allow_credentials=False
 )
 app = APIGatewayHttpResolver(cors=cors_config)
@@ -36,7 +36,7 @@ def decimal_default(value):
 @app.get("/getAllFBPPicks")
 def getAllFBPPicks():
 
-    week = getCurrentWeek()()
+    week = getCurrentWeek()
     if week is None:
         fbpLog.fbpLog("fbpadmin@my-fbp.com", "GetAllFBPPicks", "Could not determine current week", "ERROR", week)
         logger.error("Could not determine current week")

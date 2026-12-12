@@ -1,0 +1,30 @@
+{
+  "version": "2.0",
+  "routeKey": "GET /topics",
+  "rawPath": "/topics",
+  "rawQueryString": "",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "requestContext": {
+    "accountId": "123456789012",
+    "apiId": "local",
+    "requestId": "local-request-id",
+    "http": {
+      "method": "GET",
+      "path": "topics",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "127.0.0.1",
+      "userAgent": "sam-local"
+    },
+    "routeKey": "GET /topics",
+    "stage": "$default",
+    "authorizer": {
+      "claims": {
+        "sub": "840804a8-f021-7050-2eba-b44ec190cbf6",
+        "preferred_username": "Chuck Schwing"
+      }
+    }
+  },
+  "isBase64Encoded": false
+}

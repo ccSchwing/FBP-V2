@@ -75,7 +75,7 @@ def _resp(status, body):
         "headers": {
             # CORS: set via ALLOWED_ORIGIN env; tighten before production
             "Access-Control-Allow-Origin": os.environ.get(
-                "ALLOWED_ORIGIN", "https://my-fbp.com"
+                "ALLOWED_ORIGIN", "*"
             ),
             "Access-Control-Allow-Headers": "Content-Type,Authorization",
             "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
@@ -331,8 +331,10 @@ def _parse_body(event):
 # --------------------------------------------------------------------------
 
 def handler(event, context):
-    method = event.get("httpMethod", "")
-    path = event.get("path", "")
+    # Support both payload format v1 (httpMethod/path) and v2 (requestContext.http)
+    http_ctx = event.get("requestContext", {}).get("http", {})
+    method = event.get("httpMethod") or http_ctx.get("method", "")
+    path = event.get("path") or event.get("rawPath", "")
 
     # Pre-flight (API Gateway usually answers OPTIONS itself, but be safe)
     if method == "OPTIONS":
