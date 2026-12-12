@@ -122,12 +122,12 @@ Resources:
       StageName: prod
       Auth:
         Authorizers:
-          ChatAuthorizer:
+          FBPAuthorizer:
             IdentitySource: $request.header.Authorization
             JwtConfiguration:
               issuer: !Sub https://cognito-idp.us-east-1.amazonaws.com/us-east-1_KSCUrIP04
               audience:
-                - !Ref AWS::NoValue
+                - 12ql3f96uu3phqnt5tn9244jm1
       CorsConfiguration:
         AllowHeaders:
           - content-type
@@ -142,7 +142,7 @@ Resources:
           - DELETE
           - OPTIONS
         AllowOrigins:
-          - "*"
+          - "https://my-fbp.com"
         MaxAge: 300
   MyApiMapping: # ← add it here, same level as everything else
     Type: AWS::ApiGatewayV2::ApiMapping
@@ -2085,16 +2085,18 @@ Resources:
             ApiId: !Ref FBPHttpApi
             Path: /topics
             Method: ANY
+            PayloadFormatVersion: "2.0"
             Auth:
-              Authorizer: ChatAuthorizer
+              Authorizer: FBPAuthorizer
         TopicsProxyApi:
           Type: HttpApi
           Properties:
             ApiId: !Ref FBPHttpApi
             Path: /topics/{proxy+}
             Method: ANY
+            PayloadFormatVersion: "2.0"
             Auth:
-              Authorizer: ChatAuthorizer
+              Authorizer: FBPAuthorizer
 
 
 
@@ -2398,6 +2400,8 @@ Resources:
             Path: /getAllFBPPicks
             Method: GET
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         GetAllFBPPicksOptions:
           Type: HttpApi
           Properties:
