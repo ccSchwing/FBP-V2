@@ -19,7 +19,7 @@ FBP_USERS_TABLE= os.environ.get('FBPUsersTableName', 'FBP-Users')
 logger.info(f"Using FBP Users DynamoDB table: {FBP_USERS_TABLE}")
 
 cors_config = CORSConfig(
-    allow_origin="https://my-fbp.com",
+    allow_origin="*",
     allow_headers=["Content-Type", "X-Amz-Date", "Authorization", "X-Api-Key", "X-Amz-Security-Token"],
     max_age=86400,
     allow_credentials=False
@@ -28,6 +28,7 @@ app = APIGatewayHttpResolver(cors=cors_config)
 
 
 def decimal_default(value):
+    """Convert Decimal values to JSON-serializable numeric types."""
     if isinstance(value, Decimal):
         return int(value) if value % 1 == 0 else float(value)
     raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
@@ -38,7 +39,7 @@ def getAllFBPPicks():
 
     week = getCurrentWeek()
     if week is None:
-        fbpLog.fbpLog("fbpadmin@my-fbp.com", "GetAllFBPPicks", "Could not determine current week", "ERROR", week)
+        fbpLog("fbpadmin@my-fbp.com", "GetAllFBPPicks", "Could not determine current week", "ERROR", week)
         logger.error("Could not determine current week")
         return {
             'statusCode': 500,
@@ -48,7 +49,7 @@ def getAllFBPPicks():
     logger.info(f"Fetching all FBP picks for week: {week}")
     picks = getAllPicksForWeek(week)
     logger.info(f"Retrieved {len(picks)} picks for week {week}")
-    fbpLog.fbpLog("fbpadmin@my-fbp.com", "GetAllFBPPicks", f"Retrieved {len(picks)} picks for week {week}", "INFO", week)
+    fbpLog("fbpadmin@my-fbp.com", "GetAllFBPPicks", f"Retrieved {len(picks)} picks for week {week}", "INFO", week)
     return {
         'statusCode': 200,
         'body': json.dumps(picks, default=decimal_default),
@@ -87,11 +88,11 @@ def getAllPicksForWeek(week):
         userPicks.sort(key=lambda x: (x.get('displayName') or '').lower())
         return userPicks
     except ClientError as e:
-        fbpLog.fbpLog("fbpadmin@my-fbp.com", "GetAllFBPPicks", f"DynamoDB Error: {e}", "ERROR", week)
+        fbpLog("fbpadmin@my-fbp.com", "GetAllFBPPicks", f"DynamoDB Error: {e}", "ERROR", week)
         logger.error(f"DynamoDB Error: {e}")
         return []
     except Exception as e:
-        fbpLog.fbpLog("fbpadmin@my-fbp.com", "GetAllFBPPicks", f"Unexpected error: {e}", "ERROR", week)
+        fbpLog("fbpadmin@my-fbp.com", "GetAllFBPPicks", f"Unexpected error: {e}", "ERROR", week)
         logger.error(f"Unexpected error: {e}")
         return []
 

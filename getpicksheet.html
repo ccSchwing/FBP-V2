@@ -126,7 +126,7 @@
     #pickButtons button {
       padding: 0.6rem 1.2rem;
       font-size: 1rem;
-      background-color:#2196f3;
+      background-color: #2196f3;
       color: white;
       border: none;
       border-radius: 40px;
@@ -256,6 +256,7 @@
         method: "GET",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${user.access_token}`
         },
       });
       if (!response.ok) {
@@ -280,6 +281,7 @@
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${user.access_token}`
         },
         body: JSON.stringify({ email: window.userEmail }),
       });
@@ -700,6 +702,7 @@ Press Cancel to go back and work on your picks before submitting.",
             method: "POST",
             headers: {
               "Content-Type": "application/json",
+              "Authorization": `Bearer ${user.access_token}`
             },
             body: JSON.stringify(payload),
           });
@@ -807,6 +810,7 @@ Press Cancel to go back and work on your picks before submitting.",
           method: "GET",
           headers: {
             "Content-Type": "application/json",
+            "Authorization": `Bearer ${user.access_token}`
           },
         });
         if (!response.ok) {

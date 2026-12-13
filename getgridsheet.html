@@ -88,6 +88,7 @@
     import { auth } from "/js/auth.js";
     await auth.ensureAuthenticated();
     const user = await auth.getUser();
+    window.user = user;
     console.log("Authenticated user:", user);
   </script>
   <!-- Get pool status.  Only show gridsheet when the Pool is closed -->
@@ -97,7 +98,10 @@
     async function checkPoolStatus() {
       try {
         const apiEndpoint = await getServiceUrl("getPoolStatus");
-        const response = await fetch(apiEndpoint);
+        const response = await fetch(apiEndpoint, {
+          method: "GET",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${window.user.access_token}` },
+        });
         if (!response.ok) {
           throw new Error(`getPoolStatus failed with status ${response.status}`);
         }
@@ -184,7 +188,13 @@
     // which is needed to map pick codes (H/A) to actual team names in the grid sheet.
     async function fetchWeeklySchedule() {
       const apiEndpoint = await getServiceUrl("getSchedule");
-      const response = await fetch(apiEndpoint);
+      const response = await fetch(apiEndpoint, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${window.user.access_token}`
+        },
+      });
       if (!response.ok) {
         throw new Error(`getSchedule failed with status ${response.status}`);
       }
@@ -203,7 +213,14 @@
 
     async function fetchAllUserPicks() {
       const apiEndpoint = await getServiceUrl("getAllFBPPicksPython");
-      const response = await fetch(apiEndpoint);
+      console.log("window.user:", window.user);
+      const response = await fetch(apiEndpoint, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${window.user.access_token}`
+        },
+      });
       if (!response.ok) {
         throw new Error(
           `getAllFBPPicksPython failed with status ${response.status}`,
