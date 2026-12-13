@@ -1,11 +1,14 @@
     export async function getUserStatus() {
       try {
         const { getServiceUrl } = await import("/js-lib/urlConfig.js");
+        const { auth } = await import("/js/auth.js");
         const apiEndpoint = await getServiceUrl("getUserStatus");
+        const user = await auth.getUser();
         const options = {
           method: "POST",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${user.access_token}`
           },
           body: JSON.stringify({ email: window.user.profile.email })
         };

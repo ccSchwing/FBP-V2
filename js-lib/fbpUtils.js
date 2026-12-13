@@ -1,12 +1,14 @@
 import { getServiceUrl } from "/js-lib/urlConfig.js";
 export async function getCurrentWeek() {
     const { getServiceUrl } = await import("/js-lib/urlConfig.js");
-    const urlKey = "getCurrentWeek";
-    const serviceUrl = await getServiceUrl(urlKey);
+    const { auth } = await import("/js/auth.js");
+    const serviceUrl = await getServiceUrl("getCurrentWeek");
+    const user = await auth.getUser();
     const response = await fetch(serviceUrl, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
+            "Authorization": `Bearer ${user.access_token}`
         },
         body: JSON.stringify({}),
     });

@@ -127,7 +127,7 @@ Resources:
             JwtConfiguration:
               issuer: !Sub https://cognito-idp.us-east-1.amazonaws.com/us-east-1_KSCUrIP04
               audience:
-                - 12ql3f96uu3phqnt5tn9244jm1
+                - 5oqpn67fegod7ibdthr3el78jr
       CorsConfiguration:
         AllowHeaders:
           - content-type
@@ -1459,6 +1459,8 @@ Resources:
             Path: /getschedule
             Method: GET
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         GetScheduleOptions:
           Type: HttpApi
           Properties:
@@ -1466,6 +1468,8 @@ Resources:
             Path: /getschedule
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
   ResetDBs:
     Type: AWS::Serverless::Function
     Properties:
@@ -1912,6 +1916,8 @@ Resources:
             Path: /getWeeklyResults
             Method: GET
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         GetWeeklyResultsOptions:
           Type: HttpApi
           Properties:
@@ -1919,6 +1925,8 @@ Resources:
             Path: /getWeeklyResults
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
 
   GetPartialResults:
     Type: AWS::Serverless::Function
@@ -2002,6 +2010,8 @@ Resources:
             Path: /saveFBPPicks
             Method: POST
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         SaveFBPPicksOptions:
           Type: HttpApi
           Properties:
@@ -2009,6 +2019,8 @@ Resources:
             Path: /saveFBPPicks
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         ValidateAndFixFBPPicksPOST:
           Type: HttpApi
           Properties:
@@ -2016,6 +2028,8 @@ Resources:
             Path: /validateAndFixFBPPicks
             Method: POST
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         ValidateAndFixFBPPicksOptions:
           Type: HttpApi
           Properties:
@@ -2023,6 +2037,8 @@ Resources:
             Path: /validateAndFixFBPPicks
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
 
   GetPickSheet:
     Type: AWS::Serverless::Function
@@ -2053,6 +2069,8 @@ Resources:
             Path: /getPickSheet
             Method: GET
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         GetPickSheetOptions:
           Type: HttpApi
           Properties:
@@ -2060,6 +2078,8 @@ Resources:
             Path: /getPickSheet
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
 
 
   ChatBoard:
@@ -2125,12 +2145,16 @@ Resources:
             ApiId: !Ref FBPHttpApi
             Path: /getPoolOpen
             Method: GET
+            Auth:
+              Authorizer: FBPAuthorizer
         GetPoolOpenOptions:
           Type: HttpApi
           Properties:
             ApiId: !Ref FBPHttpApi
             Path: /getPoolOpen
             Method: OPTIONS
+            Auth:
+              Authorizer: FBPAuthorizer
   GetPoolConfig:
     Type: AWS::Serverless::Function
     Properties:
@@ -2151,6 +2175,9 @@ Resources:
             ApiId: !Ref FBPHttpApi
             Path: /getPoolConfig
             Method: GET
+            Auth:
+              Authorizer: FBPAuthorizer
+          
 
   # HTTP API with CORS
   MyHttpApi:
@@ -2268,6 +2295,8 @@ Resources:
             Path: /getFBPUserPython
             Method: POST
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
       Layers:
         - !Ref FBPLibLayer
 
@@ -2363,6 +2392,8 @@ Resources:
             Path: /getFBPPicksPython
             Method: POST
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
 
   GetAllFBPPicks:
     Type: AWS::Serverless::Function
@@ -2408,6 +2439,9 @@ Resources:
             ApiId: !Ref FBPHttpApi
             Path: /getAllFBPPicks
             Method: OPTIONS
+            Auth:
+              Authorizer: FBPAuthorizer
+          
 
 # Outputs policy:
 # - Keep only values actively consumed by frontend config, scripts, or other stacks.

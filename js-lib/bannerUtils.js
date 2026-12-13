@@ -1,10 +1,15 @@
 export async function setBannerStatusMessage() {
       const { getServiceUrl } = await import("/js-lib/urlConfig.js");
+      const { auth } = await import("/js/auth.js");
       const statusURL = await getServiceUrl("getPoolStatus");
+      const user = await auth.getUser();
       try {
         const response = await fetch(statusURL, {
           method: "GET",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${user.access_token}`
+          },
         });
         if (response.ok) {
           const data = await response.json();

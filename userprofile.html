@@ -195,11 +195,16 @@
           alert("No authenticated user email found. Please contact fbpadmin@my-fbp.com.");
           return null;
         }
+        const { auth } = await import("/js/auth.js");
+        const user = await auth.getUser();
         const URL_KEY = "getFBPUserPython";
         const lambdaURL = await getServiceUrl(URL_KEY);
         response = await fetch(lambdaURL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${user.access_token}`
+          },
           body: JSON.stringify({
             email: resolvedEmail,
           }),

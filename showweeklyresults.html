@@ -19,6 +19,7 @@
 
   <script type="module">
     import { auth } from "/js/auth.js";
+    (async () => {
     await auth.ensureAuthenticated();
     const isAdmin = await auth.isAdmin();
     if (!isAdmin) {
@@ -33,6 +34,7 @@
     // Now call getUserStatus after user is loaded
     const { getUserStatus } = await import("/js-lib/userUtils.js");
     await getUserStatus();
+    })();
   </script>
   <script type="module">
     import { getCurrentWeek } from "/js-lib/fbpUtils.js";
@@ -72,10 +74,13 @@
       try {
         const { getServiceUrl } = await import("/js-lib/urlConfig.js");
         const URL_KEY = "getPoolStatus";
+        console.log("window.user:", window.user);
         const lambdaURL = await getServiceUrl(URL_KEY);
+        const user = window.user;
         const response = await fetch(lambdaURL, {
           method: "GET",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json" ,
+                      "Authorization": `Bearer ${user.access_token}`}
         });
         console.log("Status:", response.status);
         if (response.ok) {
@@ -111,7 +116,7 @@
         const lambdaURL = await getServiceUrl(URL_KEY);
         const response = await fetch(lambdaURL, {
           method: "GET",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${window.user.access_token}` },
         });
         console.log("Status:", response.status);
         if (response.ok) {
