@@ -155,7 +155,7 @@ def do_openPool():
         try:
             if not week:
                 raise ValueError("Week is not defined")
-            pdfWeek = int(week) + 1
+            pdfWeek = int(week)
             pdf_result = generate_picksheet_pdf(pdfWeek)
             logging.info(f"Picksheet PDF generated: {pdf_result}")
             pdfWeekStr=str(pdfWeek)
