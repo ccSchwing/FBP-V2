@@ -13,7 +13,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger()
 
 def fbpLog(email, action, details, level, week=None):
-    FBP_LOG_TABLE_NAME = os.environ.get('FBPLogsTableName', '2025-Log')
+    FBP_LOG_TABLE_NAME = os.environ.get('FBPLogsTableName', '2026-Log')
     dynamodb = boto3.resource('dynamodb')
     table = dynamodb.Table(FBP_LOG_TABLE_NAME)
     pytz_tz = pytz.timezone('America/New_York')

@@ -1196,6 +1196,14 @@ Resources:
                   - xray:PutTraceSegments
                   - xray:PutTelemetryRecords
                 Resource: "*"
+        - PolicyName: LambdaInvokePolicy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - lambda:InvokeFunction
+                Resource: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-get-weekly-results
 
   AdvancedMessagingService:
     Type: AWS::Serverless::Function
@@ -1225,8 +1233,12 @@ Resources:
             Path: /advanced-messaging
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
+      Policies:
+      - DynamoDBCrudPolicy:
+            TableName: !Sub "${Year}-Log"
       Environment:
         Variables:
+          DEBUG_MODE: false
           FROM_EMAIL: !Ref FromEmail
           COMPANY_NAME: !Ref CompanyName
           BASE_URL: !Ref BaseUrl
@@ -1242,6 +1254,7 @@ Resources:
           POWERTOOLS_TRACER_CAPTURE_ERROR: true
           YEAR: !Ref Year
           FBPConfigTableName: !Sub "${Year}-FBP-Config"
+          GetWeeklyResultsFunctionName: !Sub "${AWS::StackName}-get-weekly-results"
 
   AdvancedEmailServiceRole:
     Type: AWS::IAM::Role
@@ -1886,6 +1899,7 @@ Resources:
       CodeUri: src/GetWeeklyResults/src/
       Handler: GetWeeklyResults.lambda_handler
       Runtime: python3.12
+      FunctionName: !Sub ${AWS::StackName}-get-weekly-results
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Sub "${Year}-FBP-Users"
