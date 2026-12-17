@@ -317,8 +317,9 @@ class EmailService:
                         ##
                         # Testing
                         ##
-                        if email == "chuckschwing@proton.me":
-                            self._send_one(email, content_generator, data, message_type)
+                        # if email == "chuckschwing@proton.me":
+                        #     self._send_one(email, content_generator, data, message_type)
+                        self._send_one(email, content_generator, data, message_type)
                     return MessagingResponse(
                         success=True,
                         channel="email",
@@ -424,7 +425,7 @@ class EmailService:
         content_generator,
         data: Dict[str, Any],
         message_type: str,
-        html_table_rows: Optional[List[str]] = None,
+        html_table_rows: Optional [str] = None,
         pdf_bytes: Optional[bytes] = None,
         pdf_filename: Optional[str] = None,
     ) -> str:
@@ -625,14 +626,14 @@ class EmailService:
         text = f"Hi {user_name},\nBest regards,\n{self.company_name}"
         return subject, html_content, text
 
-    def _get_results_table_html(self) -> List[str]:
+    def _get_results_table_html(self) -> str:
         if os.environ.get("DEBUG_MODE") == "true":
-            return [
-                "<table><tr><th>Display Name</th><th>Correct Picks</th><th>Incorrect Picks</th></tr>",
-                "<tr><td>Alice</td><td>Team A, Team B</td><td>Team C</td></tr>",
-                "<tr><td>Bob</td><td>Team A</td><td>Team B, Team C</td></tr>",
-                "</table>",
-            ]
+            return (
+                "<table><tr><th>Display Name</th><th>Correct Picks</th><th>Incorrect Picks</th></tr>"
+                "<tr><td>Alice</td><td>Team A, Team B</td><td>Team C</td></tr>"
+                "<tr><td>Bob</td><td>Team A</td><td>Team B, Team C</td></tr>"
+                "</table>"
+            )
         ##
         # set up a lambda event
         #
@@ -721,7 +722,8 @@ class EmailService:
         html_table_rows = ["<table><tr><th>Display Name</th><th>Correct Picks</th><th>Incorrect Picks</th></tr>"]
         html_table_rows += [f"<tr><td>{r['display_name']}</td><td>{r['correct_picks']}</td><td>{r['incorrect_picks']}</td></tr>" for r in results]
         html_table_rows.append("</table>")
-        return html_table_rows
+        logger.info("html_table_rows: " + "".join(html_table_rows))
+        return str("".join(html_table_rows))
 
 # ---------------------------------------------------------------------------
 # SMS Service
