@@ -1,0 +1,3 @@
+Keep the pool open until Sunday games start.
+Filter out the completed games, either by updated final score or date
+
