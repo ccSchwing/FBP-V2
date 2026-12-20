@@ -1483,6 +1483,25 @@ Resources:
             PayloadFormatVersion: "2.0"
             Auth:
               Authorizer: FBPAuthorizer
+        GetCompletedGames:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FBPHttpApi
+            Path: /getCompletedGames
+            Method: GET
+            PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
+        GetCompletedGamesOptions:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FBPHttpApi
+            Path: /getCompletedGames
+            Method: OPTIONS
+            PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
+
   ResetDBs:
     Type: AWS::Serverless::Function
     Properties:
@@ -1977,6 +1996,8 @@ Resources:
             Path: /getPartialResults
             Method: GET
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         GetPartialResultsOptions:
           Type: HttpApi
           Properties:
@@ -1984,6 +2005,8 @@ Resources:
             Path: /getPartialResults
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
 
   SaveFBPPicks:
     Type: AWS::Serverless::Function

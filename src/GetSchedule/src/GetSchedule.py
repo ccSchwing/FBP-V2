@@ -26,7 +26,9 @@ app = APIGatewayHttpResolver(cors=cors_config)
 
 @app.get("/getschedule")
 def get_schedule():
-    table = boto3.resource("dynamodb").Table(FBP_SCHEDULE_TABLE_NAME)
+    FBP_SCHEDULE_TABLE_NAME = os.environ.get('FBPScheduleTableName')
+    year = str(os.environ.get('FBPYear', '2026'))
+    table = boto3.resource("dynamodb").Table(f"{FBP_SCHEDULE_TABLE_NAME}-{year}")
 
     # In Powertools resolver routes, this is parsed JSON when valid.
     body = app.current_event.json_body or {}
@@ -55,7 +57,39 @@ def get_schedule():
             content_type="application/json",
             body=json.dumps({'error': 'Error querying schedule'}),
         )
+@app.get("/getcompletedgames")
+def get_completed_games():
+    FBP_SCHEDULE_TABLE_NAME = os.environ.get('FBPScheduleTableName')
+    table = boto3.resource("dynamodb").Table(f"{FBP_SCHEDULE_TABLE_NAME}")
 
+    # In Powertools resolver routes, this is parsed JSON when valid.
+    body = app.current_event.json_body or {}
 
+    week = getCurrentWeek()
+    if week is None:
+        fbpLog("fbpadmin@my-fbp-com", "GetSchedule", "Could not determine current week", "ERROR")
+        return Response(
+            status_code=500,
+            content_type="application/json",
+            body=json.dumps({'error': 'Could not determine current week'}),
+        )
+    try:
+        response = table.query(
+            KeyConditionExpression=boto3.dynamodb.conditions.Key('Week').eq(week),
+            FilterExpression=boto3.dynamodb.conditions.Attr('Winner').eq('H') |
+                boto3.dynamodb.conditions.Attr('Winner').eq('A')
+        )
+        return Response(
+            status_code=200,
+            content_type="application/json",
+            body=json.dumps(response.get('Items', []), default=str),
+        )
+    except ClientError as e:
+        fbpLog("fbpadmin@my-fbp-com", "GetSchedule", f"Error querying schedule: {e}", "ERROR")
+        return Response(
+            status_code=500,
+            content_type="application/json",
+            body=json.dumps({'error': 'Error querying schedule'}),
+        )
 def lambda_handler(event, context):
     return app.resolve(event, context)

@@ -780,6 +780,23 @@
       ]
     },
     {
+      "name": "Python: Attach to GetCompletedGames",
+      "type": "debugpy",
+      "request": "attach",
+      "connect": {
+        "host": "localhost",
+        "port": 5678
+      },
+      "preLaunchTask": "Attach to GetCompletedGames",
+      "postDebugTask": "Cleanup and Stop Colima",
+      "pathMappings": [
+        {
+          "localRoot": "${workspaceFolder}/src/GetSchedule/src",
+          "remoteRoot": "/var/task"
+        }
+      ]
+    },
+    {
       "name": "Python: Attach to ResetDBs",
       "type": "debugpy",
       "request": "attach",
