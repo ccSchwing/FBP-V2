@@ -49,16 +49,19 @@ export function renderPickSheet(items, completedGames) {
     )
     .map((item, index) => {
       const gameClass = index % 2 === 0 ? "game-even" : "game-odd";
-      const completedClass = completedGames.some((game) => game.GameId === item.GameId) ? "game-completed" : ""; 
+      const isCompleted = completedGames.some((game) => game.GameId === item.GameId);
+      const completedClass = isCompleted ? "game-completed" : "";
+      const tooltipText = isCompleted ? "This game has been completed and cannot be edited" : "";
+      const tooltipAttr = tooltipText ? `data-tooltip="${tooltipText}"` : "";
       const spreadRow =
         item.Underdog === "H"
-          ? `<tr class="${gameClass} ${completedClass}"><td></td><td></td><td id="${item.GameId}-H-spread">+${item.Spread}</td><td></td></tr>`
+          ? `<tr class="${gameClass} ${completedClass}" ${tooltipAttr}><td></td><td></td><td id="${item.GameId}-H-spread">+${item.Spread}</td><td></td></tr>`
           : item.Underdog === "A"
-            ? `<tr class="${gameClass} ${completedClass}"><td></td><td id="${item.GameId}-A-spread">+${item.Spread}</td><td></td><td></td></tr>`
+            ? `<tr class="${gameClass} ${completedClass}" ${tooltipAttr}><td></td><td id="${item.GameId}-A-spread">+${item.Spread}</td><td></td><td></td></tr>`
             : "";
 
       return `
-      <tr class="${gameClass} ${completedClass}" data-gameid="${item.GameId}">
+      <tr class="${gameClass} ${completedClass}" data-gameid="${item.GameId}" ${tooltipAttr}>
         <td>
           <label class="container">
             <input type="checkbox" id="${item.GameId}A" name="${item.GameId}" 
@@ -81,7 +84,7 @@ export function renderPickSheet(items, completedGames) {
           </label>
         </td>
       </tr>
-      <tr class="${gameClass} ${completedClass}">
+      <tr class="${gameClass} ${completedClass}" ${tooltipAttr}>
         <td></td>
         <td>${item.Away}</td>
         <td>${item.Home}</td>
