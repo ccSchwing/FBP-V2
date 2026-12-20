@@ -1487,7 +1487,7 @@ Resources:
           Type: HttpApi
           Properties:
             ApiId: !Ref FBPHttpApi
-            Path: /getCompletedGames
+            Path: /getcompletedgames
             Method: GET
             PayloadFormatVersion: "2.0"
             Auth:
@@ -1496,7 +1496,7 @@ Resources:
           Type: HttpApi
           Properties:
             ApiId: !Ref FBPHttpApi
-            Path: /getCompletedGames
+            Path: /getcompletedgames
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
             Auth:

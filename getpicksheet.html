@@ -272,6 +272,29 @@
         return data;
       }
     }
+    async function fetchCompletedGames() {
+      const urlKey = "getCompletedGames";
+      const serviceUrl = await getServiceUrl(urlKey);
+      const response = await fetch(serviceUrl, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${user.access_token}`
+        },
+      });
+      if (!response.ok) {
+        throw new Error(
+          `Failed to fetch completed games data with status ${response.status}`,
+        );
+      } else {
+        const data = await response.json();
+        if (!data) {
+          throw new Error("Received empty data for completed games.");
+        }
+        console.log("Fetched completed games data:", data);
+        return data;
+      }
+    }
 
     //
     async function fetchCurrentUserPicks() {
@@ -744,15 +767,17 @@ Press Cancel to go back and work on your picks before submitting.",
           picksBody.innerHTML = renderPickSheetSkeleton();
         }
 
-        const [pickSheetData, savedPicksData] = await Promise.all([
+        const [pickSheetData, completedGamesData, savedPicksData] = await Promise.all([
           fetchWeeklySchedule(),
+          fetchCompletedGames(),
           fetchCurrentUserPicks(),
         ]);
+        console.log("Completed games data:", completedGamesData);
 
         const list = normalizeScheduleRows(pickSheetData);
         if (picksBody) {
           console.log("Rendering pick sheet with data:", list);
-          picksBody.innerHTML = await renderPickSheet(list);
+          picksBody.innerHTML = await renderPickSheet(list, completedGamesData);
           document.querySelector('#picksheet table').style.visibility = 'visible';
           document.getElementById('pickButtons').style.visibility = 'visible';
         }

@@ -28,7 +28,7 @@ app = APIGatewayHttpResolver(cors=cors_config)
 def get_schedule():
     FBP_SCHEDULE_TABLE_NAME = os.environ.get('FBPScheduleTableName')
     year = str(os.environ.get('FBPYear', '2026'))
-    table = boto3.resource("dynamodb").Table(f"{FBP_SCHEDULE_TABLE_NAME}-{year}")
+    table = boto3.resource("dynamodb").Table(f"{FBP_SCHEDULE_TABLE_NAME}")
 
     # In Powertools resolver routes, this is parsed JSON when valid.
     body = app.current_event.json_body or {}

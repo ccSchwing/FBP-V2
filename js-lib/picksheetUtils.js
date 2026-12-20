@@ -20,9 +20,11 @@ export async function getPickSheet() {
 
 export function export2txt(picksData) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(picksData, null, 2)], {
-    type: "application/json"
-  }));
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(picksData, null, 2)], {
+      type: "application/json",
+    }),
+  );
   console.log("Generated blob URL:", a.href);
   a.setAttribute("download", "picks.json");
   document.body.appendChild(a);
@@ -31,24 +33,35 @@ export function export2txt(picksData) {
   document.body.removeChild(a);
 }
 
-
-export function renderPickSheet(items) {
-  const domain="https://my-fbp.com"
+// If a game is completed, disable its checkboxes
+export function renderPickSheet(items, completedGames) {
+  const domain = "https://my-fbp.com";
   return items
-    .filter(item => item && item.GameId && item.Away && item.Home && item.Underdog && item.Spread)
+    .filter(
+      (item) =>
+        item &&
+        item.GameId &&
+        item.Away &&
+        item.Home &&
+        item.Underdog &&
+        item.Spread,
+    )
     .map((item, index) => {
       const gameClass = index % 2 === 0 ? "game-even" : "game-odd";
-      const spreadRow = item.Underdog === "H"
-        ? `<tr class="${gameClass}"><td></td><td></td><td id="${item.GameId}-H-spread">+${item.Spread}</td><td></td></tr>`
-        : item.Underdog === "A"
-        ? `<tr class="${gameClass}"><td></td><td id="${item.GameId}-A-spread">+${item.Spread}</td><td></td><td></td></tr>`
-        : "";
+      const spreadRow =
+        item.Underdog === "H"
+          ? `<tr class="${gameClass}"><td></td><td></td><td id="${item.GameId}-H-spread">+${item.Spread}</td><td></td></tr>`
+          : item.Underdog === "A"
+            ? `<tr class="${gameClass}"><td></td><td id="${item.GameId}-A-spread">+${item.Spread}</td><td></td><td></td></tr>`
+            : "";
 
       return `
       <tr class="${gameClass}" data-gameid="${item.GameId}">
         <td>
           <label class="container">
-            <input type="checkbox" id="${item.GameId}A" name="${item.GameId}" value="A" class="pick-checkbox pick-A">
+            <input type="checkbox" id="${item.GameId}A" name="${item.GameId}" 
+            value="A" class="pick-checkbox pick-A"
+              ${completedGames.some((game) => game.GameId === item.GameId) ? "disabled" : ""}>
             <span class="checkmark"></span>
           </label>
         </td>
@@ -60,7 +73,8 @@ export function renderPickSheet(items) {
         </td>
         <td style="text-align:center" class="fa fa-align-center" aria-hidden="true">
           <label class="container">
-            <input type="checkbox" id="${item.GameId}H" name="${item.GameId}" value="H" class="pick-checkbox pick-H">
+            <input type="checkbox" id="${item.GameId}H" name="${item.GameId}" value="H" class="pick-checkbox pick-H"
+              ${completedGames.some((game) => game.GameId === item.GameId) ? "disabled" : ""}>
             <span class="checkmark"></span>
           </label>
         </td>
@@ -76,7 +90,6 @@ export function renderPickSheet(items) {
     })
     .join("");
 }
-
 
 function checkAwayTeam(checkboxId) {
   console.log("checkAwayTeam called with checkboxId:", checkboxId);
