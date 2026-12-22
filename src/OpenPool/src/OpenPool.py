@@ -25,7 +25,7 @@ logger.info("OpenPool Lambda function initialized successfully")
 
 lambda_client = boto3.client("lambda")
 
-FBP_SCHEDULE_TABLE_NAME = os.environ.get("FBPScheduleTableName", "FBP-Schedule")
+FBP_SCHEDULE_TABLE_NAME = os.environ.get("FBPScheduleTableName", "2026-Schedule")
 CLOUDFRONT_DOMAIN = os.environ.get("CloudFrontDomain")
 HTML_TO_PDF_FUNCTION = os.environ.get("HTMLtoPDF", "HTMLtoPDF")
 
@@ -552,9 +552,10 @@ def invoke_update_total_correct_and_incorrect_picks():
     
     
     
-    ## Call AdvancedMessagingService Lambda to send out the picksheet notification to
-    # subscribed users.
-def invoke_advanced_messaging_service():
+    ##
+    # msgType indicates the type of message to send, e.g., "picksheet" or "weeklywinner".
+    ##
+def invoke_advanced_messaging_service(msgType):
     def create_message_event(messaging_data):
 
             return {
@@ -581,30 +582,11 @@ def invoke_advanced_messaging_service():
     sendMessageFunction = os.environ.get(
             "AdvancedMessagingService", "AdvancedMessagingService"
         )
-
-        ##
-        # First, send the picksheet notification to all subscribed users via SMS.
-        ##
-    # message_data = {"channel": "sms", "message_type": "picksheet"}
-    # sendMessageEvent = create_message_event(message_data)
-
-    # response = lambda_client.invoke(
-    #         FunctionName=sendMessageFunction,
-    #         InvocationType="RequestResponse",
-    #         Payload=json.dumps(sendMessageEvent),
-    #     )
-    # result = json.loads(response["Payload"].read())
-    # if not result.get("success"):
-    #     raise RuntimeError(f"SendMessage (sms/picksheet) failed: {result.get('error')}")
-
-    # logging.info(f"SendMessage Response: {response}")
-    # fbpLog(
-    #     "fbpadmin@my-fbp.com", "openPool", f"SendMessage Response: {response}", "INFO"
-    #     )
-        ##
-        # Next, send the picksheet notification to all subscribed users via Email.
-        ##
-    message_data = {"channel": "email", "message_type": "picksheet"}
+    message_data = {}
+    if msgType not in ["picksheet", "weeklywinner"]:
+        raise ValueError(f"Invalid message type: {msgType}")
+    if msgType == "picksheet":
+        message_data = {"channel": "sms", "message_type": "picksheet"}
     sendMessageEvent = create_message_event(message_data)
     response = lambda_client.invoke(
             FunctionName=sendMessageFunction,
@@ -619,29 +601,8 @@ def invoke_advanced_messaging_service():
     fbpLog(
         "fbpadmin@my-fbp.com", "openPool", f"SendMessage Response: {response}", "INFO"
     )
-
-        ##
-        # Send out weekly winner announcement to all SMS subscribers.
-        ##
-    # message_data = {"channel": "sms", "message_type": "weeklywinner"}
-    # sendMessageEvent = create_message_event(message_data)
-    # response = lambda_client.invoke(
-    #         FunctionName=sendMessageFunction,
-    #         InvocationType="RequestResponse",
-    #         Payload=json.dumps(sendMessageEvent),
-    # )
-    # result = json.loads(response["Payload"].read())
-    # if not result.get("success"):
-    #     raise RuntimeError(f"SendMessage (sms/weeklywinner) failed: {result.get('error')}")
-
-    # logging.info(f"SendMessage Response: {response}")
-    # fbpLog(
-    #     "fbpadmin@my-fbp.com", "openPool", f"SendMessage Response: {response}", "INFO"
-    # )
-        ##
-        # Send out weekly winner announcement to all Email subscribers.
-        ##
-    message_data = {"channel": "email", "message_type": "weeklywinner"}
+    if msgType == "winner":
+        message_data = {"channel": "email", "message_type": "weeklywinner"}
     sendMessageEvent = create_message_event(message_data)
     response = lambda_client.invoke(
             FunctionName=sendMessageFunction,
@@ -656,11 +617,6 @@ def invoke_advanced_messaging_service():
     fbpLog(
         "fbpadmin@my-fbp.com", "openPool", f"SendMessage Response: {response}", "INFO"
         )
-    ##
-    # Call the ImportSpreadsAndFinalScores Lambda to import the spreads and final scores for the new week.
-    # This will allow the spreads and final scores to be in place by the time the users
-    # start making their picks for the new week.
-    ##
 def set_pool_open():
     setPoolOpenFunction = os.environ.get("SetPoolStatusOpen", "SetPoolStatusOpen")
     powertools_event = {
