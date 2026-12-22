@@ -53,7 +53,7 @@ def getPartialResults():
             return int(value) if value % 1 == 0 else float(value)
         raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
 
-    week=getCurrentWeek()()
+    week=getCurrentWeek()
     if week is None:
         fbpLog("fbpadmin@my-fbp.com", "GetPartialResults", "Could not determine current week", "ERROR")
         return {
@@ -82,11 +82,8 @@ def getPartialResults():
             email = user['email']
             userResponse = usersTable.get_item(Key={'email': email})
             userItem = userResponse.get('Item')
-            if userItem['userType'] == 'user':
-                if userItem:
-                    user['displayName'] = userItem.get('displayName', 'Unknown User')
-                else:
-                    user['displayName'] = 'Unknown User'
+            if userItem is not None and userItem.get('userType') == 'user':
+                user['displayName'] = userItem.get('displayName', 'Unknown User')
                 userPicks.append(user)
             # Skip of userType is not 'user'
         sortedPicks=sortWeeklyResults(picks=userPicks)

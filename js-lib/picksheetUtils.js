@@ -20,9 +20,11 @@ export async function getPickSheet() {
 
 export function export2txt(picksData) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(picksData, null, 2)], {
-    type: "application/json"
-  }));
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(picksData, null, 2)], {
+      type: "application/json",
+    }),
+  );
   console.log("Generated blob URL:", a.href);
   a.setAttribute("download", "picks.json");
   document.body.appendChild(a);
@@ -31,24 +33,40 @@ export function export2txt(picksData) {
   document.body.removeChild(a);
 }
 
-
-export function renderPickSheet(items) {
-  const domain="https://my-fbp.com"
+// If a game is completed, disable its checkboxes
+// If a game is completed, indicate it visually by changing its row color
+export function renderPickSheet(items, completedGames) {
+  const domain = "https://my-fbp.com";
   return items
-    .filter(item => item && item.GameId && item.Away && item.Home && item.Underdog && item.Spread)
+    .filter(
+      (item) =>
+        item &&
+        item.GameId &&
+        item.Away &&
+        item.Home &&
+        item.Underdog &&
+        item.Spread,
+    )
     .map((item, index) => {
       const gameClass = index % 2 === 0 ? "game-even" : "game-odd";
-      const spreadRow = item.Underdog === "H"
-        ? `<tr class="${gameClass}"><td></td><td></td><td id="${item.GameId}-H-spread">+${item.Spread}</td><td></td></tr>`
-        : item.Underdog === "A"
-        ? `<tr class="${gameClass}"><td></td><td id="${item.GameId}-A-spread">+${item.Spread}</td><td></td><td></td></tr>`
-        : "";
+      const isCompleted = completedGames.some((game) => game.GameId === item.GameId);
+      const completedClass = isCompleted ? "game-completed" : "";
+      const tooltipText = isCompleted ? "This game has been completed and cannot be edited" : "";
+      const tooltipAttr = tooltipText ? `data-tooltip="${tooltipText}"` : "";
+      const spreadRow =
+        item.Underdog === "H"
+          ? `<tr class="${gameClass} ${completedClass}" ${tooltipAttr}><td></td><td></td><td id="${item.GameId}-H-spread">+${item.Spread}</td><td></td></tr>`
+          : item.Underdog === "A"
+            ? `<tr class="${gameClass} ${completedClass}" ${tooltipAttr}><td></td><td id="${item.GameId}-A-spread">+${item.Spread}</td><td></td><td></td></tr>`
+            : "";
 
       return `
-      <tr class="${gameClass}" data-gameid="${item.GameId}">
+      <tr class="${gameClass} ${completedClass}" data-gameid="${item.GameId}" ${tooltipAttr}>
         <td>
           <label class="container">
-            <input type="checkbox" id="${item.GameId}A" name="${item.GameId}" value="A" class="pick-checkbox pick-A">
+            <input type="checkbox" id="${item.GameId}A" name="${item.GameId}" 
+            value="A" class="pick-checkbox pick-A"
+              ${completedGames.some((game) => game.GameId === item.GameId) ? "disabled" : ""}>
             <span class="checkmark"></span>
           </label>
         </td>
@@ -60,12 +78,13 @@ export function renderPickSheet(items) {
         </td>
         <td style="text-align:center" class="fa fa-align-center" aria-hidden="true">
           <label class="container">
-            <input type="checkbox" id="${item.GameId}H" name="${item.GameId}" value="H" class="pick-checkbox pick-H">
+            <input type="checkbox" id="${item.GameId}H" name="${item.GameId}" value="H" class="pick-checkbox pick-H"
+              ${completedGames.some((game) => game.GameId === item.GameId) ? "disabled" : ""}>
             <span class="checkmark"></span>
           </label>
         </td>
       </tr>
-      <tr class="${gameClass}">
+      <tr class="${gameClass} ${completedClass}" ${tooltipAttr}>
         <td></td>
         <td>${item.Away}</td>
         <td>${item.Home}</td>
@@ -77,102 +96,6 @@ export function renderPickSheet(items) {
     .join("");
 }
 
-
-export function renderPickSheetOrig(items) {
-  return items
-    .filter(
-      (item) =>
-        item &&
-        item.GameId &&
-        item.Away &&
-        item.Home &&
-        item.Underdog &&
-        item.Spread,
-    ) // adjust criteria as needed
-    .map((item, index) => {
-      const gameClass = index % 2 === 0 ? "game-even" : "game-odd";
-      const spreadRow =
-        item.Underdog === "H"
-          ? `
-          <tr>
-            <td></td>
-            <td></td>
-            <td id="${item.GameId}-H">+${item.Spread}</td>
-            <td></td>
-          </tr>`
-          : item.Underdog === "A"
-            ? `
-          <tr>
-            <td></td>
-            <td id="${item.GameId}-A">+${item.Spread}</td>
-            <td></td>
-            <td></td>
-          </tr>`
-            : "";
-
-      return `
-      <tr class="${gameClass}">
-        <td> 
-          <label class="container">
-            <input type="checkbox" id="${item.GameId}A" name="${item.GameId}" value="A">
-            <script>
-              document.getElementById("${item.GameId}A").addEventListener("change", function() {
-                if (this.checked) {
-                  document.getElementById("${item.GameId}H").checked = false;
-                }
-              });
-            </script>
-            <span class="checkmark"></span>
-          </label>
-        </td>
-        <td> <img src="${domain}/images/${item.Away}.gif")" id="${item.GameId}A" width="30" height="30">
-        <script>
-          document.getElementById("${item.GameId}A").addEventListener("click", function() {
-            if (document.getElementById("${item.GameId}A").checked) {
-              document.getElementById("${item.GameId}H").checked = false;
-            }else{
-              document.getElementById("${item.GameId}A").checked = false;
-            }
-          });
-        </script>
-        </td>
-        <td> <img src="${domain}/images/${item.Home}.gif" id="${item.GameId}H" width="30" height="30">
-        <script>
-          document.getElementById("${item.GameId}H").addEventListener("click", function() {
-            if (document.getElementById("${item.GameId}H").checked) {
-              document.getElementById("${item.GameId}A").checked = false;
-            }else{
-              document.getElementById("${item.GameId}H").checked = false;
-            }
-          });
-        </script>
-        </td>
-        <td style="text-align:center" class="fa fa-align-center" aria-hidden="true">
-          <label class="container">
-            <input type="checkbox" id="${item.GameId}H" name="${item.GameId}" value="H">
-            <script>
-              document.getElementById("${item.GameId}H").addEventListener("change", function() {
-                if (this.checked) {
-                  document.getElementById("${item.GameId}A").checked = false;
-                }
-              });
-            </script>
-            <span class="checkmark"></span>
-          </label>
-        </td>
-      </tr>
-      <tr class="${gameClass}">
-        <td></td>
-        <td>${item.Away}</td>
-        <td>${item.Home}</td>
-        <td></td>
-      </tr>
-      ${spreadRow.replace('<tr>', `<tr class="${gameClass}">`)}
-    `;
-      // Can I push the monday night tie breaker in here?
-    })
-    .join("");
-}
 function checkAwayTeam(checkboxId) {
   console.log("checkAwayTeam called with checkboxId:", checkboxId);
   const checkbox = document.getElementById(checkboxId);
@@ -242,47 +165,4 @@ export function getPicks(formId) {
   // I think you just want to return here.  Missing picks are handled
   // when the pool closes, unless the user comes back to edit the picks.
   return out; // e.g. "HAHA?"
-
-
-
-  // You should never get here.
-  // So says I.
-  if (out.includes("?")) {
-    console.log("Missing picks detected.");
-    const proceedWithDefaultPicks = window.confirm(
-      "You did not make all of your picks. Press Continue to use your default algorithm to fill in your picks or press Cancel to go back and complete your picks");
-    if (!proceedWithDefaultPicks) {
-      console.log("User cancelled. Please complete all picks before submitting.");
-      return null;
-    }
-
-    console.log("Will use selected algorithm picks for missing games.");
-    const defaultAlgorithm = "random";
-    console.log(`Default algorithm: ${defaultAlgorithm}`);
-
-    switch (defaultAlgorithm) {
-      case "home":
-        out = out.replace(/\?/g, "H");
-        break;
-      case "away":
-        out = out.replace(/\?/g, "A");
-        break;
-      case "favorites":
-        // Placeholder until favorites logic is wired in.
-        out = out.replace(/\?/g, "H");
-        break;
-      case "underdogs":
-        // Placeholder until underdogs logic is wired in.
-        out = out.replace(/\?/g, "A");
-        break;
-      case "random":
-      default:
-        out = out.replace(/\?/g, () => (Math.random() < 0.5 ? "H" : "A"));
-    }
-    console.log("Picks after applying default algorithm:", out);
-  } else {
-    console.log("All picks made.");
-  }
-  console.log("Picks string:", out);
-  return out; // e.g. "HAHA"
 }

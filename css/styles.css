@@ -3,7 +3,24 @@
     display: none !important;
   }
 }
+.game-completed {
+  background-color: #f0f0f0; /* or your preferred background color */
+  opacity: 0.4; /* optional: make it appear slightly faded */
+}
 
+tr[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  background-color: #333;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 1000;
+  margin-top: 5px;
+  pointer-events: none;
+}
 .chat-sources {
     margin-top: 0.5rem;
     font-size: 0.85em;

@@ -75,7 +75,9 @@
         const lambdaURL = await getServiceUrl(URL_KEY);
         const response = await fetch(lambdaURL, {
           method: "GET",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json",
+            "Authorization": `Bearer ${user.access_token}`
+           },
         });
         console.log("Status:", response.status);
         if (response.ok) {
@@ -111,7 +113,9 @@
         const lambdaURL = await getServiceUrl(URL_KEY);
         const response = await fetch(lambdaURL, {
           method: "GET",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json",
+            "Authorization": `Bearer ${user.access_token}`
+           },
         });
         console.log("Status:", response.status);
         if (response.ok) {

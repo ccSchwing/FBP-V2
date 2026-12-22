@@ -50,7 +50,7 @@ def calcPartialResults():
     logger.info(f"Using FBP Config DynamoDB table: {FBP_CONFIG_TABLE_NAME}")
     config_table = dynamodb.Table(FBP_CONFIG_TABLE_NAME)
 
-    week=getCurrentWeek()()
+    week=getCurrentWeek()
     if week is None:
         logger.error("Could not determine current week")
         fbpLog("fbpadmin@my-fbp.com", "CalcPartialResultsPython", "Could not determine current week", "ERROR")
