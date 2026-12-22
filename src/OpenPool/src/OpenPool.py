@@ -139,7 +139,7 @@ def do_openPool():
         BC.add_block(data = "invoke_update_weekly_results completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         invoke_update_total_correct_and_incorrect_picks()
         BC.add_block(data = "invoke_update_total_correct_and_incorrect_picks completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
-        invoke_advanced_messaging_service()
+        invoke_advanced_messaging_service("winner")
         BC.add_block(data = "invoke_advanced_messaging_service completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         set_pool_open()
         ##
@@ -164,6 +164,8 @@ def do_openPool():
             logging.exception(f"Error generating picksheet PDF: {e}")  # Non-fatal
             pdfWeek=str(pdfWeek)
             BC.add_block(data = f"Error generating picksheet PDF: {e}", week=pdfWeekStr, email="fbpadmin@my-fbp.com", event="openPool")
+        invoke_advanced_messaging_service("picksheet")
+        BC.add_block(data = "invoke_advanced_messaging_service for picksheet completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
     except RuntimeError as e:
         logging.error(f"openPool halted: {e}")
         fbpLog("fbpadmin@my-fbp.com", "openPool", f"openPool halted: {e}", "ERROR")
