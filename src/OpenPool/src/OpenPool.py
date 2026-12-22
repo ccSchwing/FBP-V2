@@ -3,7 +3,6 @@ import json
 import os
 import logging
 from botocore.exceptions import ClientError
-from FBPLib.fbpLog import fbpLog
 from FBPLib.getCurrentWeek import getCurrentWeek
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
@@ -168,7 +167,12 @@ def do_openPool():
         BC.add_block(data = "invoke_advanced_messaging_service for picksheet completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
     except RuntimeError as e:
         logging.error(f"openPool halted: {e}")
-        fbpLog("fbpadmin@my-fbp.com", "openPool", f"openPool halted: {e}", "ERROR")
+        BC.add_block(
+            data=f"openPool halted: {e}",
+            week=str(getCurrentWeek() or "0"),
+            email="fbpadmin@my-fbp.com",
+            event="openPool",
+        )
         return {"statusCode": 500, "body": json.dumps({"status": "error", "message": str(e)})}
 
 def open_pool_status_check():
@@ -185,40 +189,40 @@ def open_pool_status_check():
                 logging.error(
                     f"Pool is still open for week {current_week}. Cannot proceed with opening the pool for the new week."
                 )
-                fbpLog(
-                    "fbpadmin@my-fbp.com",
-                    "OpenPool",
-                    f"Pool is still open for week {current_week}. Cannot proceed with opening the pool for the new week.",
-                    "ERROR",
+                BC.add_block(
+                    data=f"Pool is still open for week {current_week}. Cannot proceed with opening the pool for the new week.",
+                    week=str(current_week),
+                    email="fbpadmin@my-fbp.com",
+                    event="openPool",
                 )
                 raise RuntimeError(f"Pool is still open for week {current_week}. Cannot proceed with opening the pool for the new week.")
             else:
                 logging.info(
                     f"Pool is closed for week {current_week}. Proceeding with opening the pool for the new week."
                 )
-                fbpLog(
-                    "fbpadmin@my-fbp.com",
-                    "OpenPool",
-                    f"Pool is closed for week {current_week}. Proceeding with opening the pool for the new week.",
-                    "INFO",
+                BC.add_block(
+                    data=f"Pool is closed for week {current_week}. Proceeding with opening the pool for the new week.",
+                    week=str(current_week),
+                    email="fbpadmin@my-fbp.com",
+                    event="openPool",
                 )
         else:
             logging.error(f"Configuration for current week {current_week} not found.")
-            fbpLog(
-                "fbpadmin@my-fbp.com",
-                "OpenPool",
-                f"Configuration for current week {current_week} not found.",
-                "ERROR",
+            BC.add_block(
+                data=f"Configuration for current week {current_week} not found.",
+                week=str(current_week),
+                email="fbpadmin@my-fbp.com",
+                event="openPool",
             )
             raise RuntimeError(f"Configuration for current week {current_week} not found.")
 
     except ClientError as e:
         logging.exception(f"Error checking pool status for week {current_week}: {e}")
-        fbpLog(
-            "fbpadmin@my-fbp.com",
-            "OpenPool",
-            f"Error checking pool status for week {current_week}: {e}",
-            "ERROR",
+        BC.add_block(
+            data=f"Error checking pool status for week {current_week}: {e}",
+            week=str(current_week),
+            email="fbpadmin@my-fbp.com",
+            event="openPool",
         )
         raise RuntimeError(f"Error checking pool status for week {current_week}: {e}")
 
@@ -265,21 +269,21 @@ def invoke_settle_final_scores():
         logging.info(
             f"SettleFinalScores succeeded for the current week: {response.get('week')}."
         )
-        fbpLog(
-            "fbpadmin@my-fbp.com",
-            "openPool",
-            f"SettleFinalScores succeeded for the current week: {response.get('week')}.",
-            "INFO",
+        BC.add_block(
+            data=f"SettleFinalScores succeeded for the current week: {response.get('week')}.",
+            week=str(response.get("week") or getCurrentWeek() or "0"),
+            email="fbpadmin@my-fbp.com",
+            event="openPool",
         )
     else:
         logging.error(
             f"SettleFinalScores failed with status code: {response.get('StatusCode')}"
         )
-        fbpLog(
-            "fbpadmin@my-fbp.com",
-            "openPool",
-            f"SettleFinalScores failed with status code: {response.get('StatusCode')}.",
-            "ERROR",
+        BC.add_block(
+            data=f"SettleFinalScores failed with status code: {response.get('StatusCode')}.",
+            week=str(getCurrentWeek() or "0"),
+            email="fbpadmin@my-fbp.com",
+            event="openPool",
         )
         raise RuntimeError(f"SettleFinalScores failed with status code: {response.get('StatusCode')}")
     ##
@@ -327,21 +331,21 @@ def invoke_import_spreads_and_final_scores():
         logging.info(
             f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {response.get('Week')}."
         )
-        fbpLog(
-            "fbpadmin@my-fbp.com",
-            "openPool",
-            f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {response.get('Week')}.",
-            "INFO",
+        BC.add_block(
+            data=f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {response.get('Week')}.",
+            week=str(response.get("Week") or getCurrentWeek() or "0"),
+            email="fbpadmin@my-fbp.com",
+            event="openPool",
         )
     else:
         logging.error(
             f"ImportSpreadsAndFinalScores failed with status code: {response.get('StatusCode')}"
         )
-        fbpLog(
-            "fbpadmin@my-fbp.com",
-            "openPool",
-            f"ImportSpreadsAndFinalScores failed with status code: {response.get('StatusCode')}.",
-            "ERROR",
+        BC.add_block(
+            data=f"ImportSpreadsAndFinalScores failed with status code: {response.get('StatusCode')}.",
+            week=str(getCurrentWeek() or "0"),
+            email="fbpadmin@my-fbp.com",
+            event="openPool",
         )
         raise RuntimeError(f"ImportSpreadsAndFinalScores failed with status code: {response.get('StatusCode')}")
 def invoke_calc_weekly_results():
@@ -440,11 +444,11 @@ def invoke_update_weekly_results():
     logging.info(
         f"Invoking UpdateWeeklyResults Lambda function: {updateWeeklyResultsFunction}"
     )
-    fbpLog(
-        "fbpadmin@my-fbp.com",
-        "OpenPool",
-        f"Invoking UpdateWeeklyResults Lambda function: {updateWeeklyResultsFunction}",
-        "INFO",
+    BC.add_block(
+        data=f"Invoking UpdateWeeklyResults Lambda function: {updateWeeklyResultsFunction}",
+        week=str(getCurrentWeek() or "0"),
+        email="fbpadmin@my-fbp.com",
+        event="openPool",
     )
 
     try:
@@ -468,11 +472,11 @@ def invoke_update_weekly_results():
             logging.error(
                 f"UpdateWeeklyResults failed with status code: {result.get('statusCode')}"
             )
-            fbpLog(
-                "fbpadmin@my-fbp.com",
-                "OpenPool",
-                f"UpdateWeeklyResults failed with status code: {result.get('statusCode')}",
-                "ERROR",
+            BC.add_block(
+                data=f"UpdateWeeklyResults failed with status code: {result.get('statusCode')}",
+                week=str(getCurrentWeek() or "0"),
+                email="fbpadmin@my-fbp.com",
+                event="openPool",
             )
             raise RuntimeError(f"UpdateWeeklyResults failed with status code: {result.get('statusCode')}")
     except (ClientError, Exception) as e:
@@ -512,11 +516,11 @@ def invoke_update_total_correct_and_incorrect_picks():
     logging.info(
         f"Invoking UpdateWeeklyResults Lambda function: {updateTotalCorrectAndIncorrectPicksFunction}"
     )
-    fbpLog(
-        "fbpadmin@my-fbp.com",
-        "OpenPool",
-        f"Invoking UpdateWeeklyResults Lambda function: {updateTotalCorrectAndIncorrectPicksFunction}",
-        "INFO",
+    BC.add_block(
+        data=f"Invoking UpdateWeeklyResults Lambda function: {updateTotalCorrectAndIncorrectPicksFunction}",
+        week=str(getCurrentWeek() or "0"),
+        email="fbpadmin@my-fbp.com",
+        event="openPool",
     )
 
     try:
@@ -540,11 +544,11 @@ def invoke_update_total_correct_and_incorrect_picks():
             logging.error(
                 f"UpdateWeeklyResults failed with status code: {result.get('statusCode')}"
             )
-            fbpLog(
-                "fbpadmin@my-fbp.com",
-                "OpenPool",
-                f"UpdateWeeklyResults failed with status code: {result.get('statusCode')}",
-                "ERROR",
+            BC.add_block(
+                data=f"UpdateWeeklyResults failed with status code: {result.get('statusCode')}",
+                week=str(getCurrentWeek() or "0"),
+                email="fbpadmin@my-fbp.com",
+                event="openPool",
             )
             raise RuntimeError(f"UpdateWeeklyResults failed with status code: {result.get('statusCode')}")
     except (ClientError, Exception) as e:
@@ -600,8 +604,11 @@ def invoke_advanced_messaging_service(msgType):
         raise RuntimeError(f"SendMessage (email/picksheet) failed: {result.get('error')}")
 
     logging.info(f"SendMessage Response: {response}")
-    fbpLog(
-        "fbpadmin@my-fbp.com", "openPool", f"SendMessage Response: {response}", "INFO"
+    BC.add_block(
+        data=f"SendMessage Response: {response}",
+        week=str(getCurrentWeek() or "0"),
+        email="fbpadmin@my-fbp.com",
+        event="openPool",
     )
     if msgType == "winner":
         message_data = {"channel": "email", "message_type": "weeklywinner"}
@@ -616,9 +623,12 @@ def invoke_advanced_messaging_service(msgType):
         raise RuntimeError(f"SendMessage (email/weeklywinner) failed: {result.get('error')}")
 
     logging.info(f"SendMessage Response: {response}")
-    fbpLog(
-        "fbpadmin@my-fbp.com", "openPool", f"SendMessage Response: {response}", "INFO"
-        )
+    BC.add_block(
+        data=f"SendMessage Response: {response}",
+        week=str(getCurrentWeek() or "0"),
+        email="fbpadmin@my-fbp.com",
+        event="openPool",
+    )
 def set_pool_open():
     setPoolOpenFunction = os.environ.get("SetPoolStatusOpen", "SetPoolStatusOpen")
     powertools_event = {
@@ -652,11 +662,11 @@ def set_pool_open():
         logging.info(
             f"SetPoolStatusOpen succeeded, pool is now open for the new week: {response.get('Week')}."
         )
-        fbpLog(
-            "fbpadmin@my-fbp.com",
-            "openPool",
-            f"SetPoolStatusOpen succeeded, pool is now open for the new week: {response.get('Week')}.",
-            "INFO",
+        BC.add_block(
+            data=f"SetPoolStatusOpen succeeded, pool is now open for the new week: {response.get('Week')}.",
+            week=str(response.get("Week") or getCurrentWeek() or "0"),
+            email="fbpadmin@my-fbp.com",
+            event="openPool",
         )
     else:
         logging.error(
@@ -695,11 +705,11 @@ def generate_spreads_for_new_week():
     )
     if response.get("StatusCode") == 200:
         logging.info("GenerateSpreads succeeded for the new week.")
-        fbpLog(
-            "fbpadmin@my-fbp.com",
-            "openPool",
-            "GenerateSpreads succeeded for the new week.",
-            "INFO",
+        BC.add_block(
+            data="GenerateSpreads succeeded for the new week.",
+            week=str(getCurrentWeek() or "0"),
+            email="fbpadmin@my-fbp.com",
+            event="openPool",
         )
     else:
         logging.error(
@@ -751,21 +761,21 @@ def import_spreads_and_final_scores_for_new_week():
         logging.info(
             f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {response.get('Week')}."
         )
-        fbpLog(
-            "fbpadmin@my-fbp.com",
-            "openPool",
-            f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {response.get('Week')}.",
-            "INFO",
+        BC.add_block(
+            data=f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {response.get('Week')}.",
+            week=str(response.get("Week") or getCurrentWeek() or "0"),
+            email="fbpadmin@my-fbp.com",
+            event="openPool",
         )
     else:
         logging.error(
             f"ImportSpreadsAndFinalScores failed with status code: {response.get('StatusCode')}"
         )
-        fbpLog(
-            "fbpadmin@my-fbp.com",
-            "openPool",
-            f"ImportSpreadsAndFinalScores failed with status code: {response.get('StatusCode')}.",
-            "ERROR",
+        BC.add_block(
+            data=f"ImportSpreadsAndFinalScores failed with status code: {response.get('StatusCode')}.",
+            week=str(getCurrentWeek() or "0"),
+            email="fbpadmin@my-fbp.com",
+            event="openPool",
         )
         raise RuntimeError(f"ImportSpreadsAndFinalScores (new week) failed with status code: {response.get('StatusCode')}")
 
