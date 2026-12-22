@@ -70,8 +70,6 @@ def getWeeklyResults():
             'statusCode': 200,
             'body': json.dumps({'message': 'Results will be available after week 1'}),
         }
-    # Subtract 1 from week to get results for the previous week.
-    week=week-1
     logger.info(f"Retrieving results for week: {week}")
     fbpLog("fbpadmin@my-fbp.com", "GetWeeklyResults", f"Retrieving results for week: {week}", "INFO")
     try:
