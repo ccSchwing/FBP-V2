@@ -114,6 +114,12 @@ Parameters:
     Type: String
     Description: ID of the Bedrock data source
     Default: Z9UNQIU5QX
+  DryRun:
+    Type: String
+    Default: "true"
+    AllowedValues:
+      - "true"
+      - "false"
 
 Resources:
   FBPHttpApi:
@@ -1255,6 +1261,7 @@ Resources:
           YEAR: !Ref Year
           FBPConfigTableName: !Sub "${Year}-FBP-Config"
           GetWeeklyResultsFunctionName: !Sub "${AWS::StackName}-get-weekly-results"
+          DryRun: !Ref DryRun
 
   AdvancedEmailServiceRole:
     Type: AWS::IAM::Role

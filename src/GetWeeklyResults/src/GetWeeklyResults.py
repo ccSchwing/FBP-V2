@@ -47,6 +47,15 @@ BC.add_block(
 
 @app.get("/getWeeklyResults")
 def getWeeklyResults():
+    caller = "unknown"
+    event=app.current_event.raw_event
+    invocationSource = event.get("invocationSource" "")
+    if invocationSource == "advanced-messaging-service":
+        logger.info("Called from advanced-messaging-service lambda")
+        caller = "advanced-messaging-service"
+    else:
+        logger.info("Called from unknown source")
+    
     week_value = "0"
     FBP_WEEKLY_RESULTS_TABLE = os.environ.get('FBPWeeklyResultsTableName', '2026-FBP-Weekly-Results-v2')
     logger.info(f"Using DynamoDB table: {FBP_WEEKLY_RESULTS_TABLE}")  # Log the table name being used
@@ -80,9 +89,15 @@ def getWeeklyResults():
             'statusCode': 500,
             'body': json.dumps({'message': 'Could not determine current week'}),
         }
-    # If week == 1, there are no results to show, so we can return early with 
-    # a message indicating that results will be available after week 1.
-    if int(week) == 1:
+    weekStr = str(week)
+    BC.add_block(
+        "Retrieving weekly results",
+        week=weekStr,
+        email="fbpadmin@my-fbp.com",
+        event="GetWeeklyResults",
+    )
+
+    if int(week) == 1 and caller == "unknown":
         week_value = "1"
         BC.add_block(
             "Week 1: No results to show",
@@ -95,13 +110,16 @@ def getWeeklyResults():
             'body': json.dumps({'message': 'Results will be available after week 1'}),
         }
     ##
-    # Not positive, but I think I need to subtract 1 from the current week to get the previous week's results.
-    week = int(week) - 1
-    week_value = str(week)
+    if caller == "unknown":
+        logger.info("Caller is unknown, proceeding with previous week's results.")
+        week = int(week) - 1
+    elif caller == "advanced-messaging-service":
+        ## week remains the current week for advanced-messaging-service
+        logger.info("Caller is advanced-messaging-service, using current week's results.")
     logger.info(f"Retrieving results for week: {week}")
     BC.add_block(
-        f"Retrieving results for week: {week}",
-        week=str(week),
+        f"Retrieving results for week: {week} for caller: {caller}",
+        week=weekStr,
         email="fbpadmin@my-fbp.com",
         event="GetWeeklyResults",
     )

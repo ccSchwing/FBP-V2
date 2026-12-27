@@ -62,8 +62,14 @@ def _get_winner() -> Optional[str]:
         return None
     try:
         week = getCurrentWeek()
+        if week is None:
+            logger.warning("Cannot get weekly winner: current week is unavailable")
+            return None
         if not isinstance(week, int):
             logger.warning("Cannot get weekly winner: current week is unavailable")
+            return None
+        if week == 1:
+            logger.info("Week 1: No winner available yet")
             return None
         ## Filter by the current week to avoid selecting a winner from another week.
         table = boto3.resource("dynamodb").Table(winners_table_name)
@@ -147,6 +153,7 @@ class EmailService:
         self.base_url = os.environ.get("BASE_URL", "https://my-fbp.com")
         self.support_email = os.environ.get("SUPPORT_EMAIL", "fbpadmin@my-fbp.com")
         self.s3_bucket = os.environ.get("S3BucketName", "my-fbp.com")
+        self.dry_run = os.environ.get("DryRun", "true")
 
     def send(
         self,
@@ -305,8 +312,7 @@ class EmailService:
                     else:
                         logger.info("No weekly winner found")
                         raise RuntimeError("No weekly winner found")
-                    #
-                    # This is a hack shown below.  I don't have weeklywinner opt-out.
+                     
                     users = _get_all_users(channel="email") or []
                     if not users:
                         logger.info("No users found for weekly winner announcement")
@@ -315,11 +321,14 @@ class EmailService:
                         if not isinstance(email, str) or not email:
                             raise ValueError("User email must be a non-empty string")
                         ##
-                        # Testing
+                        # Dry run check
                         ##
-                        # if email == "chuckschwing@proton.me":
-                        #     self._send_one(email, content_generator, data, message_type)
-                        self._send_one(email, content_generator, data, message_type)
+                        if self.dry_run == "true" and email == "chuckschwing@proton.me":
+                            logger.info(f"Dry run: sending to {email}")
+                            self._send_one(email, content_generator, data, message_type)
+                        else:
+                            logger.info(f"Skipping sending to {email} due to dry run")
+                            # self._send_one(email, content_generator, data, message_type)
                     return MessagingResponse(
                         success=True,
                         channel="email",
@@ -640,6 +649,7 @@ class EmailService:
         # Installed boto3 stubs may not include the Lambda client overload.
         lambda_client = cast(Any, boto3.client)("lambda")
         event = {
+            "invocationSource": "advanced-messaging-service",
             "version": "2.0",
             "routeKey": "GET /getWeeklyResults",
             "rawPath": "/getWeeklyResults",
