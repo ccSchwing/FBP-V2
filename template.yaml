@@ -1926,6 +1926,8 @@ Resources:
             TableName: !Sub "${Year}-FBP-Weekly-Results-v2"
         - DynamoDBCrudPolicy:
             TableName: !Sub "${Year}-Log"
+        - DynamoDBCrudPolicy:
+            TableName: !Sub "${Year}-FBPBlockChain"
         - DynamoDBReadPolicy:
             TableName: !Sub "${Year}-FBP-Picks"
         - DynamoDBReadPolicy:
@@ -1939,8 +1941,10 @@ Resources:
           FBPPicksTableName: !Sub "${Year}-FBP-Picks"
           FBPLogsTableName: !Sub "${Year}-Log"
           FBPWeeklyResultsTableName: !Sub "${Year}-FBP-Weekly-Results-v2"
+          FBPBlockChainTableName: !Sub "${Year}-FBPBlockChain"
       Layers:
         - !Ref FBPLibLayer
+        - !Ref FBPBlockChainLayer
       Events:
         GetWeeklyResultsGET:
           Type: HttpApi

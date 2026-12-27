@@ -13,8 +13,8 @@ from botocore.exceptions import ClientError
 from boto3.dynamodb.conditions import Attr
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
-from FBPLib.fbpLog import fbpLog
 from FBPLib.getCurrentWeek import getCurrentWeek
+from fbpblockchain.blockchain import Blockchain as BChainClass
 
 
 '''
@@ -37,12 +37,25 @@ cors_config = CORSConfig(
 
 app=APIGatewayHttpResolver(cors=cors_config)
 
+BC = BChainClass()
+BC.add_block(
+    "GetWeeklyResults Lambda initialized",
+    week="0",
+    email="fbpadmin@my-fbp.com",
+    event="GetWeeklyResults",
+)
+
 @app.get("/getWeeklyResults")
 def getWeeklyResults():
+    week_value = "0"
     FBP_WEEKLY_RESULTS_TABLE = os.environ.get('FBPWeeklyResultsTableName', '2026-FBP-Weekly-Results-v2')
     logger.info(f"Using DynamoDB table: {FBP_WEEKLY_RESULTS_TABLE}")  # Log the table name being used
-    fbpLog("fbpadmin@my-fbp.com", "GetWeeklyResults", "Lambda function initialized", "INFO")
-    fbpLog("fbpadmin@my-fbp.com", "GetWeeklyResults", "Retrieving weekly results", "INFO")
+    BC.add_block(
+        "Retrieving weekly results",
+        week="0",
+        email="fbpadmin@my-fbp.com",
+        event="GetWeeklyResults",
+    )
    
     FBP_USERS_TABLE_NAME = os.environ.get('FBPUsersTableName', 'FBP-Users')
     logger.info(f"Using FBP Users DynamoDB table: {FBP_USERS_TABLE_NAME}")
@@ -57,7 +70,12 @@ def getWeeklyResults():
 
     week=getCurrentWeek()
     if week is None:
-        fbpLog("fbpadmin@my-fbp.com", "GetWeeklyResults", "Could not determine current week", "ERROR")
+        BC.add_block(
+            "Could not determine current week",
+            week="0",
+            email="fbpadmin@my-fbp.com",
+            event="GetWeeklyResults",
+        )
         return {
             'statusCode': 500,
             'body': json.dumps({'message': 'Could not determine current week'}),
@@ -65,7 +83,13 @@ def getWeeklyResults():
     # If week == 1, there are no results to show, so we can return early with 
     # a message indicating that results will be available after week 1.
     if int(week) == 1:
-        fbpLog("fbpadmin@my-fbp.com", "GetWeeklyResults", "Week 1: No results to show", "INFO")
+        week_value = "1"
+        BC.add_block(
+            "Week 1: No results to show",
+            week="1",
+            email="fbpadmin@my-fbp.com",
+            event="GetWeeklyResults",
+        )
         return {
             'statusCode': 200,
             'body': json.dumps({'message': 'Results will be available after week 1'}),
@@ -73,8 +97,14 @@ def getWeeklyResults():
     ##
     # Not positive, but I think I need to subtract 1 from the current week to get the previous week's results.
     week = int(week) - 1
+    week_value = str(week)
     logger.info(f"Retrieving results for week: {week}")
-    fbpLog("fbpadmin@my-fbp.com", "GetWeeklyResults", f"Retrieving results for week: {week}", "INFO")
+    BC.add_block(
+        f"Retrieving results for week: {week}",
+        week=str(week),
+        email="fbpadmin@my-fbp.com",
+        event="GetWeeklyResults",
+    )
     try:
         # Filter the scan for the current week's results.
         response = resultsTable.scan(
@@ -84,7 +114,12 @@ def getWeeklyResults():
         allUserPicks  = response.get('Items', [])
         if not allUserPicks:
             logger.warning(f"No picks found for week {week}")
-            fbpLog("fbpadmin@my-fbp.com", "GetWeeklyResults", f"No picks found for week {week}", "WARNING")
+            BC.add_block(
+                f"No picks found for week {week}",
+                week=str(week),
+                email="fbpadmin@my-fbp.com",
+                event="GetWeeklyResults",
+            )
             return {
                 'statusCode': 404,
                 'body': json.dumps({'message': f'No picks found for week {week}'}),
@@ -106,14 +141,24 @@ def getWeeklyResults():
         }
     except ClientError as e:
         logger.error(f"DynamoDB Error: {e}")
-        fbpLog("fbpadmin@my-fbp.com", "GetWeeklyResults", f"DynamoDB Error: {e}", "ERROR")
+        BC.add_block(
+            f"DynamoDB Error: {e}",
+            week=week_value,
+            email="fbpadmin@my-fbp.com",
+            event="GetWeeklyResults",
+        )
         return {
             'statusCode': 500,
             'body': json.dumps({'error': 'DynamoDB Error'}),
         }
     except Exception as e:
         logger.error(f"Unexpected error: {e}")
-        fbpLog("fbpadmin@my-fbp.com", "GetWeeklyResults", f"Unexpected error: {e}", "ERROR")
+        BC.add_block(
+            f"Unexpected error: {e}",
+            week=week_value,
+            email="fbpadmin@my-fbp.com",
+            event="GetWeeklyResults",
+        )
         return {
             'statusCode': 500,
             'body': json.dumps({'error': 'Unexpected error'}),
