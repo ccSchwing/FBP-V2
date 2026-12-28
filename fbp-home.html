@@ -13,7 +13,6 @@
       const { auth } = await import("/js/auth.js");
       await auth.ensureAuthenticated();
       const user = await auth.getUser();
-      console.log("Authenticated user:", user);
       window.user = user;
 
       // Now call getUserStatus after user is loaded

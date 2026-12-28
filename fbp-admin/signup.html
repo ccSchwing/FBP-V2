@@ -91,6 +91,9 @@
   <script type="module">
     import { auth } from "/js/auth.js";
     await auth.ensureAuthenticated();
+    const user = await auth.getUser();
+    window.user = user;
+    console.log("Authenticated user:", user);
   </script>
 
   <script type="module">
@@ -137,11 +140,14 @@
         return;
       }
       try {
-        const lambdaURL = await getServiceUrl("addFBPUserPython");
+        const lambdaURL = await getServiceUrl("addFBPUser");
         let formData = new FormData(document.forms.addFBPUser);
         const response = await fetch(lambdaURL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${window.user.access_token}`
+          },
           body: JSON.stringify({
             firstName: formData.get("firstName"),
             lastName: formData.get("lastName"),
@@ -193,11 +199,12 @@
         return false;
       }
       try {
-        const newUserURL = await getServiceUrl("getFBPUserPython");
+        const newUserURL = await getServiceUrl("getFBPUser");
         const response = await fetch(`${newUserURL}`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "Authorization": `Bearer ${window.user.access_token}`
           },
           body: JSON.stringify({ email: emailAddr }),
         });
@@ -225,6 +232,7 @@
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "Authorization": `Bearer ${window.user.access_token}`
           },
           body: "{\"message_type\":\"welcome\", \"channel\":\"email\"}",
         });

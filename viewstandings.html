@@ -23,7 +23,6 @@
     import { initNav } from "/js-lib/nav.js";
     await auth.ensureAuthenticated();
     const user = await auth.getUser();
-    console.log("Authenticated user:", user);
     window.user = user;
 
     // Now call getUserStatus after user is loaded
@@ -31,21 +30,21 @@
     await getUserStatus();
     await initNav();
   </script>
-    <script type="module">
-        import { getCurrentWeek } from "/js-lib/fbpUtils.js";
-        // Removed local getCurrentWeek function since it's now imported from fbpUtils.js
+  <script type="module">
+    import { getCurrentWeek } from "/js-lib/fbpUtils.js";
+    // Removed local getCurrentWeek function since it's now imported from fbpUtils.js
 
-        document.addEventListener("DOMContentLoaded", async () => {
-            try {
-                const currentWeek = await getCurrentWeek();
-                document.getElementById("current-week").textContent = currentWeek;
-                console.log("Current week data:", currentWeek);
-            } catch (error) {
-                console.error("Error fetching current week data:", error);
-                alert("Failed to load current week data. Please try again later.");
-            }
-        });
-    </script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const currentWeek = await getCurrentWeek();
+        document.getElementById("current-week").textContent = currentWeek;
+        console.log("Current week data:", currentWeek);
+      } catch (error) {
+        console.error("Error fetching current week data:", error);
+        alert("Failed to load current week data. Please try again later.");
+      }
+    });
+  </script>
   <script type="module">
     import { export2txt } from "/js-lib/picksheetUtils.js";
     async function setGridStatus(message, type = "success") {
@@ -68,7 +67,10 @@
         const lambdaURL = await getServiceUrl(URL_KEY);
         const response = await fetch(lambdaURL, {
           method: "GET",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${window.user.access_token}`
+          },
         });
         console.log("Status:", response.status);
         if (response.ok) {
@@ -194,9 +196,9 @@
         <div id="getUpdatedResults"></div>
       </main>
     </div>
-  <script type="module">
-    import "/js-lib/chatbot.js";
-  </script>
+    <script type="module">
+      import "/js-lib/chatbot.js";
+    </script>
 
     <footer>
       <p>

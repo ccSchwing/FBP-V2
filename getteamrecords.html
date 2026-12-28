@@ -19,7 +19,6 @@
             const userEmail = user.profile.email;
             window.userEmail = userEmail; // make it global for convenience
         }
-        console.log("Authenticated user:", user);
         window.user = user;
 
         // Now call getUserStatus after user is loaded
@@ -51,6 +50,7 @@
                     method: "GET",
                     headers: {
                         "Content-Type": "application/json",
+                        "Authorization": `Bearer ${window.user.access_token}`
                     },
                 });
                 if (!response.ok) {
@@ -68,7 +68,7 @@
                 return list.sort((a, b) => a.TeamName.localeCompare(b.TeamName)); // Sort by team name
             } catch (error) {
                 const logsOutput = document.getElementById('logsOutput');
-                logsOutput.textContent = `Error fetching team records`;
+                logsOutput.textContent = `Error fetching team records: ${error.message}`;
             }
         }
 

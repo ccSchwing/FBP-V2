@@ -1,4 +1,5 @@
 {
+  "invocationSource": "advanced-messaging-service",
   "version": "2.0",
   "routeKey": "POST /advanced-messaging",
   "rawPath": "/advanced-messaging",
