@@ -1,6 +1,6 @@
 {
   "httpMethod": "POST",
-  "path": "/getFBPUserPython",
+  "path": "/getFBPUser",
   "headers": {
     "Content-Type": "application/json"
   },

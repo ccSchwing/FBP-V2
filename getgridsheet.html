@@ -100,7 +100,8 @@
         const apiEndpoint = await getServiceUrl("getPoolStatus");
         const response = await fetch(apiEndpoint, {
           method: "GET",
-          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${window.user.access_token}` },
+          headers: { "Content-Type": "application/json",
+          "Authorization": `Bearer ${window.user.access_token}` },
         });
         if (!response.ok) {
           throw new Error(`getPoolStatus failed with status ${response.status}`);
@@ -212,7 +213,7 @@
     }
 
     async function fetchAllUserPicks() {
-      const apiEndpoint = await getServiceUrl("getAllFBPPicksPython");
+      const apiEndpoint = await getServiceUrl("getAllFBPPicks");
       console.log("window.user:", window.user);
       const response = await fetch(apiEndpoint, {
         method: "GET",
@@ -223,7 +224,7 @@
       });
       if (!response.ok) {
         throw new Error(
-          `getAllFBPPicksPython failed with status ${response.status}`,
+          `getAllFBPPicks failed with status ${response.status}`,
         );
       }
 

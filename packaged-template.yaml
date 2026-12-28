@@ -2527,7 +2527,7 @@ Resources:
           Properties:
             ApiId:
               Ref: FBPHttpApi
-            Path: /getFBPUserPython
+            Path: /getFBPUser
             Method: POST
             PayloadFormatVersion: '2.0'
       Layers:
@@ -3041,7 +3041,7 @@ Outputs:
   GetFBPUserEndpoint:
     Description: GetFBPUser API Endpoint
     Value:
-      Fn::Sub: https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/getFBPUserPython
+      Fn::Sub: https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/getFBPUser
     Export:
       Name:
         Fn::Sub: ${AWS::StackName}-GetFBPUserHttpApi

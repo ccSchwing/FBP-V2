@@ -38,7 +38,7 @@ app=APIGatewayHttpResolver(cors=cors_config)
 #  It will parse the email address from the event and then call
 #  the getFBPUserData function to get the user information from DynamoDB.
 #  Finally, it will return the user information in the response.
-@app.post("/getFBPUserPython")
+@app.post("/getFBPUser")
 def getFBPUser():
     logger.info("Handling getFBPUser request")  # Log entry into the function
     try:

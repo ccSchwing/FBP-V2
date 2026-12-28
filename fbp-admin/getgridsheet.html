@@ -194,11 +194,11 @@
     }
 
     async function fetchAllUserPicks() {
-      const apiEndpoint = await getServiceUrl("getAllFBPPicksPython");
+      const apiEndpoint = await getServiceUrl("getAllFBPPicks");
       const response = await fetch(apiEndpoint);
       if (!response.ok) {
         throw new Error(
-          `getAllFBPPicksPython failed with status ${response.status}`,
+          `getAllFBPPicks failed with status ${response.status}`,
         );
       }
 

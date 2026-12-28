@@ -462,6 +462,8 @@ Resources:
             Path: /htmlToPdf
             Method: post
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         HTMLtoPDFOptionsApi:
           Type: HttpApi
           Properties:
@@ -469,6 +471,8 @@ Resources:
             Path: /htmlToPdf
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
   BlockChainUtils:
     Type: AWS::Serverless::Function
     Properties:
@@ -777,55 +781,6 @@ Resources:
             Path: /getTeamRecords
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
-  FBPPayoutLedger:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-fbp-payout-ledger
-      CodeUri: src/FBPPayoutLedger/src/
-      Handler: FBPPayoutLedger.lambda_handler
-      Runtime: python3.12
-      Layers:
-        - !Ref FBPLibLayer
-      Environment:
-        Variables:
-          FBPConfigTableName: !Sub "${Year}-FBP-Config"
-          FBPLogsTableName: !Sub "${Year}-Log"
-          FBPWeeklyResultsTableName: !Sub "${Year}-FBP-Weekly-Results"
-          FBPUsersTableName: !Sub "${Year}-FBP-Users"
-          FBPPayoutLedgerTableName: !Sub "${Year}-FBP-Payout-Ledger"
-      Policies:
-        - DynamoDBReadPolicy:
-            TableName: !Sub "${Year}-FBP-Config"
-        - DynamoDBCrudPolicy:
-            TableName: !Sub "${Year}-Log"
-        - DynamoDBReadPolicy:
-            TableName: !Sub "${Year}-FBP-Weekly-Results"
-        - DynamoDBReadPolicy:
-            TableName: !Sub "${Year}-FBP-Users"
-        - DynamoDBCrudPolicy:
-            TableName: !Sub "${Year}-FBP-Payout-Ledger"
-      Events:
-        FBPLedgerGetApi:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /getFBPLedger
-            Method: get
-            PayloadFormatVersion: "2.0"
-        FBPLedgerPostDepositApi:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /deposit
-            Method: post
-            PayloadFormatVersion: "2.0"
-        FBPLedgerPostPayoutApi:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /payout
-            Method: post
-            PayloadFormatVersion: "2.0"
   # ── Generate Spreads Lambda ──────────────────────────────────────────────
   GenerateSpreads:
     Type: AWS::Serverless::Function
@@ -977,7 +932,6 @@ Resources:
           ImportSpreadsAndFinalScores: !Ref ImportSpreadsAndFinalScores # Import spreads and final scores for the week.
           AdvancedMessagingService: !Ref AdvancedMessagingService # Send messages to users about new week and weekly results.
           GenerateSpreads: !Ref GenerateSpreads
-          SendEmail: !Ref SendEmail
           FBPWeeklyResultsTableName: !Sub "${Year}-FBP-Weekly-Results"
           HTMLtoPDF: !Ref HTMLtoPDF # Generate picksheet PDF.
           FBPBlockChainTableName: !Sub "${Year}-FBPBlockChain"
@@ -992,7 +946,6 @@ Resources:
                 - !GetAtt UpdateWeeklyResults.Arn
                 - !GetAtt ImportSpreadsAndFinalScores.Arn
                 - !GetAtt AdvancedMessagingService.Arn
-                - !GetAtt SendEmail.Arn
                 - !GetAtt SetPoolStatusOpen.Arn
                 - !GetAtt SettleFinalScores.Arn
                 - !GetAtt HTMLtoPDF.Arn
@@ -1050,9 +1003,6 @@ Resources:
           CloudFrontDomain: !Ref CloudFrontDomain
           SetPoolStatusClosed: !Ref SetPoolStatusClosed # Close pool for the week. This is the last thing done.
           SaveFBPPicks: !Ref SaveFBPPicks # Validate user picks
-          ##
-          # replaced by AdvancedMessagingService for sending messages to users.
-          # SendEmail: !Ref SendEmail # Send email for PickSheet and GridSheet.
           ImportSpreadsAndFinalScores: !Ref ImportSpreadsAndFinalScores # Import spreads and final scores for the week.
           AdvancedMessagingService: !Ref AdvancedMessagingService # Send messages to users about new week and weekly results.
           HTMLtoPDF: !Ref HTMLtoPDF # Generate gridsheet PDF.
@@ -1064,7 +1014,6 @@ Resources:
                 - lambda:InvokeFunction
               Resource:
                 - !GetAtt SaveFBPPicks.Arn # Validate picks.
-                - !GetAtt SendEmail.Arn # Send email with results to users.
                 - !GetAtt SetPoolStatusClosed.Arn # Close pool for new week.
                 - !GetAtt ImportSpreadsAndFinalScores.Arn # Import spreads and final scores for the week.
                 - !GetAtt AdvancedMessagingService.Arn # Send messages to users about new week and weekly results.
@@ -1232,6 +1181,8 @@ Resources:
             Path: /advanced-messaging
             Method: POST
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         AdvancedMessagingServiceOptions:
           Type: HttpApi
           Properties:
@@ -1239,6 +1190,8 @@ Resources:
             Path: /advanced-messaging
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
       Policies:
       - DynamoDBCrudPolicy:
             TableName: !Sub "${Year}-Log"
@@ -1262,83 +1215,6 @@ Resources:
           FBPConfigTableName: !Sub "${Year}-FBP-Config"
           GetWeeklyResultsFunctionName: !Sub "${AWS::StackName}-get-weekly-results"
           DryRun: !Ref DryRun
-
-  AdvancedEmailServiceRole:
-    Type: AWS::IAM::Role
-    Properties:
-      AssumeRolePolicyDocument:
-        Version: "2012-10-17"
-        Statement:
-          - Effect: Allow
-            Principal:
-              Service: lambda.amazonaws.com
-            Action: sts:AssumeRole
-      ManagedPolicyArns:
-        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
-      Policies:
-        - PolicyName: SESPolicy
-          PolicyDocument:
-            Version: "2012-10-17"
-            Statement:
-              - Effect: Allow
-                Action:
-                  - ses:SendEmail
-                  - ses:SendRawEmail
-                Resource: "*"
-        - PolicyName: XRayPolicy
-          PolicyDocument:
-            Version: "2012-10-17"
-            Statement:
-              - Effect: Allow
-                Action:
-                  - xray:PutTraceSegments
-                  - xray:PutTelemetryRecords
-                Resource: "*"
-
-  AdvancedEmailService:
-    Type: AWS::Serverless::Function
-    Properties:
-      FunctionName: !Sub ${AWS::StackName}-advanced-email-service
-      CodeUri: src/AdvancedEmailService/src/ # Adjust path as needed
-      Handler: AdvancedEmailService.lambda_handler
-      Runtime: python3.12
-      Timeout: 30
-      MemorySize: 256
-      Role: !GetAtt AdvancedEmailServiceRole.Arn
-      Tracing: Active
-      Layers:
-        - !Ref FBPLibLayer
-      Events:
-        AdvancedEmailServicePost:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /advanced-email
-            Method: POST
-            PayloadFormatVersion: "2.0"
-        GetUserStatusOptions:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /advanced-email
-            Method: OPTIONS
-            PayloadFormatVersion: "2.0"
-      Environment:
-        Variables:
-          # Add any environment variables your new service needs
-          FROM_EMAIL: !Ref FromEmail
-          COMPANY_NAME: !Ref CompanyName
-          BASE_URL: !Ref BaseUrl
-          SUPPORT_EMAIL: !Ref SupportEmail
-          FBPUSERS_TABLE_NAME: !Sub "${Year}-FBP-Users"
-          FBPLOGS_TABLE_NAME: !Sub "${Year}-Log"
-
-          # Powertools configuration
-          POWERTOOLS_SERVICE_NAME: email-service
-          POWERTOOLS_LOG_LEVEL: INFO
-          POWERTOOLS_METRICS_NAMESPACE: EmailService
-          POWERTOOLS_TRACER_CAPTURE_RESPONSE: true
-          POWERTOOLS_TRACER_CAPTURE_ERROR: true
 
   SendEmailRole:
     Type: AWS::IAM::Role
@@ -1410,6 +1286,8 @@ Resources:
             Path: /getUserStatus
             Method: POST
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         GetUserStatusOptions:
           Type: HttpApi
           Properties:
@@ -1417,6 +1295,8 @@ Resources:
             Path: /getUserStatus
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
 
   QueryFBPLogs:
     Type: AWS::Serverless::Function
@@ -1443,6 +1323,8 @@ Resources:
             Path: /queryFBPLogs
             Method: POST
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         QueryFBPLogsOptions:
           Type: HttpApi
           Properties:
@@ -1450,6 +1332,8 @@ Resources:
             Path: /queryFBPLogs
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
 
   GetSchedule:
     Type: AWS::Serverless::Function
@@ -1509,84 +1393,6 @@ Resources:
             Auth:
               Authorizer: FBPAuthorizer
 
-  ResetDBs:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: src/ResetDBs/src/
-      Handler: ResetDBs.lambda_handler
-      Runtime: python3.12
-      Layers:
-        - !Ref FBPLibLayer
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Sub "${Year}-FBP-Picks"
-        - DynamoDBCrudPolicy:
-            TableName: !Sub "${Year}-FBP-Weekly-Results"
-        - DynamoDBCrudPolicy:
-            TableName: !Sub "${Year}-Log"
-        - DynamoDBReadPolicy:
-            TableName: !Sub "${Year}-FBP-Config"
-        - DynamoDBCrudPolicy:
-            TableName: !Sub "${Year}-FBP-Users"
-      Environment:
-        Variables:
-          FBPPicksTableName: !Sub "${Year}-FBP-Picks"
-          FBPWeeklyResultsTableName: !Sub "${Year}-FBP-Weekly-Results"
-          FBPLogsTableName: !Sub "${Year}-Log"
-          FBPUsersTableName: !Sub "${Year}-FBP-Users"
-
-      Events:
-        ResetDBsGet:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /resetDBs
-            Method: GET
-            PayloadFormatVersion: "2.0"
-        ResetDBsOptions:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /resetDBs
-            Method: OPTIONS
-            PayloadFormatVersion: "2.0"
-
-  SendEmail:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: src/SendEmail/src/
-      Handler: SendEmail.lambda_handler
-      Runtime: python3.12
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Sub "${Year}-Log"
-        - DynamoDBCrudPolicy:
-            TableName: !Sub "${Year}-FBP-Weekly-Results"
-      Environment:
-        Variables:
-          FBPLogsTableName: !Sub "${Year}-Log"
-          FBPWeeklyResultsTableName: !Sub "${Year}-FBP-Weekly-Results"
-      # SES stuff
-      Role: !GetAtt SendEmailRole.Arn
-
-      Layers:
-        - !Ref FBPLibLayer
-      Events:
-        SendEmailPost:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /sendEmail
-            Method: POST
-            PayloadFormatVersion: "2.0"
-        SendEmailOptions:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /sendEmail
-            Method: OPTIONS
-            PayloadFormatVersion: "2.0"
-
   GetStandings:
     Type: AWS::Serverless::Function
     Properties:
@@ -1616,6 +1422,8 @@ Resources:
             Path: /getStandings
             Method: GET
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         GetStandingsOptions:
           Type: HttpApi
           Properties:
@@ -1623,6 +1431,8 @@ Resources:
             Path: /getStandings
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
 
   GetListForEmail:
     Type: AWS::Serverless::Function
@@ -1645,21 +1455,6 @@ Resources:
           FBPConfigTableName: !Sub "${Year}-FBP-Config"
       Layers:
         - !Ref FBPLibLayer
-      Events:
-        GetListForEmailPost:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /getListForEmail
-            Method: GET
-            PayloadFormatVersion: "2.0"
-        GetListForEmailOptions:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /getListForEmail
-            Method: OPTIONS
-            PayloadFormatVersion: "2.0"
 
   GetFBPEmailAndDisplayName:
     Type: AWS::Serverless::Function
@@ -1687,6 +1482,8 @@ Resources:
             Path: /getFBPUserEmailAndDisplayName
             Method: GET
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
         GetFBPEmailAndDisplayNameOptions:
           Type: HttpApi
           Properties:
@@ -1694,6 +1491,8 @@ Resources:
             Path: /getFBPUserEmailAndDisplayName
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
   GetAllFBPEmailAndDisplayName:
     Type: AWS::Serverless::Function
     Properties:
@@ -1712,21 +1511,6 @@ Resources:
           FBPLogsTableName: !Sub "${Year}-Log"
       Layers:
         - !Ref FBPLibLayer
-      Events:
-        GetAllFBPEmailAndDisplayNameGET:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /getAllFBPUserEmailAndDisplayName
-            Method: GET
-            PayloadFormatVersion: "2.0"
-        GetAllFBPEmailAndDisplayNameOptions:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /getAllFBPUserEmailAndDisplayName
-            Method: OPTIONS
-            PayloadFormatVersion: "2.0"
   UpdateWeeklyResults:
     Type: AWS::Serverless::Function
     Properties:
@@ -1757,35 +1541,6 @@ Resources:
           FBPScheduleTableName: !Sub "${Year}-Schedule"
       Layers:
         - !Ref FBPLibLayer
-      Events:
-        UpdateWeeklyResultsGET:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /updateWeeklyResults
-            Method: GET
-            PayloadFormatVersion: "2.0"
-        UpdateWeeklyResultsOptions:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /updateWeeklyResults
-            Method: OPTIONS
-            PayloadFormatVersion: "2.0"
-        UpdateTotalCorrectAndIncorrectPicksGET:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /updateTotalCorrectAndIncorrectPicks
-            Method: GET
-            PayloadFormatVersion: "2.0"
-        UpdateTotalCorrectAndIncorrectPicksOptions:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /updateTotalCorrectAndIncorrectPicks
-            Method: OPTIONS
-            PayloadFormatVersion: "2.0"
 
   UpdatePartialWeeklyResults:
     Type: AWS::Serverless::Function
@@ -1817,21 +1572,6 @@ Resources:
           FBPScheduleTableName: !Sub "${Year}-Schedule"
       Layers:
         - !Ref FBPLibLayer
-      Events:
-        UpdatePartialWeeklyResultsGET:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /updatePartialWeeklyResults
-            Method: GET
-            PayloadFormatVersion: "2.0"
-        UpdatePartialWeeklyResultsOptions:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /updatePartialWeeklyResults
-            Method: OPTIONS
-            PayloadFormatVersion: "2.0"
 
   CalcWeeklyResults:
     Type: AWS::Serverless::Function
@@ -1860,21 +1600,6 @@ Resources:
           FBPScheduleTableName: !Sub "${Year}-Schedule"
       Layers:
         - !Ref FBPLibLayer
-      Events:
-        CalcWeeklyResultsGET:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /calcWeeklyResults
-            Method: GET
-            PayloadFormatVersion: "2.0"
-        CalcWeeklyResultsOptions:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /calcWeeklyResults
-            Method: OPTIONS
-            PayloadFormatVersion: "2.0"
 
   CalcPartialResults:
     Type: AWS::Serverless::Function
@@ -1903,21 +1628,6 @@ Resources:
           FBPScheduleTableName: !Sub "${Year}-Schedule"
       Layers:
         - !Ref FBPLibLayer
-      Events:
-        CalcPartialResultsGET:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /calcPartialResults
-            Method: GET
-            PayloadFormatVersion: "2.0"
-        CalcPartialResultsOptions:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /calcPartialResults
-            Method: OPTIONS
-            PayloadFormatVersion: "2.0"
 
   GetWeeklyResults:
     Type: AWS::Serverless::Function
@@ -2065,24 +1775,6 @@ Resources:
           Properties:
             ApiId: !Ref FBPHttpApi
             Path: /saveFBPPicks
-            Method: OPTIONS
-            PayloadFormatVersion: "2.0"
-            Auth:
-              Authorizer: FBPAuthorizer
-        ValidateAndFixFBPPicksPOST:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /validateAndFixFBPPicks
-            Method: POST
-            PayloadFormatVersion: "2.0"
-            Auth:
-              Authorizer: FBPAuthorizer
-        ValidateAndFixFBPPicksOptions:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /validateAndFixFBPPicks
             Method: OPTIONS
             PayloadFormatVersion: "2.0"
             Auth:
@@ -2267,21 +1959,6 @@ Resources:
           FBPLogsTableName: !Sub "${Year}-Log"
       Layers:
         - !Ref FBPLibLayer
-      Events:
-        SetPoolStatusOpenPOST:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /setPoolStatusOpen
-            Method: POST
-            PayloadFormatVersion: "2.0"
-        SetPoolStatusOptions:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /setPoolStatusOpen
-            Method: OPTIONS
-            PayloadFormatVersion: "2.0"
 
   SetPoolStatusClosed:
     Type: AWS::Serverless::Function
@@ -2301,21 +1978,6 @@ Resources:
           FBPLogsTableName: !Sub "${Year}-Log"
       Layers:
         - !Ref FBPLibLayer
-      Events:
-        SetPoolStatusClosedPOST:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /setPoolStatusClosed
-            Method: POST
-            PayloadFormatVersion: "2.0"
-        SetPoolStatusClosedOptions:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FBPHttpApi
-            Path: /setPoolStatusClosed
-            Method: OPTIONS
-            PayloadFormatVersion: "2.0"
 
   GetFBPUser:
     Type: AWS::Serverless::Function
@@ -2340,7 +2002,7 @@ Resources:
           Type: HttpApi
           Properties:
             ApiId: !Ref FBPHttpApi
-            Path: /getFBPUserPython
+            Path: /getFBPUser
             Method: POST
             PayloadFormatVersion: "2.0"
             Auth:
@@ -2348,7 +2010,7 @@ Resources:
       Layers:
         - !Ref FBPLibLayer
 
-  UpdateFBPUserPython:
+  UpdateFBPUser:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: src/AddOrUpdateFBPUser/src/
@@ -2370,15 +2032,18 @@ Resources:
           FBPConfigTableName: !Sub "${Year}-FBP-Config"
           FBPPicksTableName: !Sub "${Year}-FBP-Picks"
       Events:
-        UpdateFBPUserPython:
+        UpdateFBPUser:
           Type: HttpApi
           Properties:
             ApiId: !Ref FBPHttpApi
             Path: /updateFBPUser
             Method: POST
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
       Layers:
         - !Ref FBPLibLayer
+      
 
   AddFBPUser:
     Type: AWS::Serverless::Function
@@ -2409,6 +2074,8 @@ Resources:
             Path: /addFBPUser
             Method: POST
             PayloadFormatVersion: "2.0"
+            Auth:
+              Authorizer: FBPAuthorizer
       Layers:
         - !Ref FBPLibLayer
 
@@ -2583,30 +2250,7 @@ Outputs:
     Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/getTeamRecords
     Export:
       Name: !Sub ${AWS::StackName}-GetTeamRecordsEndpoint
-  FBPPayoutLedgerFunctionName:
-    Description: Name of the FBP Payout Ledger Lambda function
-    Value: !Ref FBPPayoutLedger
-    Export:
-      Name: !Sub ${AWS::StackName}-FBPPayoutLedgerFunctionName
   # API endpoints (add these)
-  FBPLedgerApiBaseUrl:
-    Description: Base URL of the FBP Ledger API
-    Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com
-    Export:
-      Name: !Sub ${AWS::StackName}-FBPLedgerApiBaseUrl
-
-  # Optional: Specific endpoint URLs for convenience
-  FBPLedgerGetEndpoint:
-    Description: GET endpoint for FBP Ledger
-    Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/getFBPLedger
-
-  FBPLedgerDepositEndpoint:
-    Description: POST endpoint for deposits
-    Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/deposit
-
-  FBPLedgerPayoutEndpoint:
-    Description: POST endpoint for payouts
-    Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/payout
   GetUserStatusFunctionName:
     Description: Name of the GetUserStatus Lambda function
     Value: !Ref GetUserStatus
@@ -2642,25 +2286,6 @@ Outputs:
     Value: !Ref EmailForwarding
     Export:
       Name: !Sub ${AWS::StackName}-EmailForwardingName
-  AdvancedEmailServiceName:
-    Description:
-      Name of the Advanced Email Service Lambda function (retained until
-      AdvancedMessagingService is verified)
-    Value: !Ref AdvancedEmailService
-    Export:
-      Name: !Sub ${AWS::StackName}-AdvancedEmailService
-  AdvancedEmailServiceApi:
-    Description: URL of the Advanced Email Service API endpoint (retained until
-      AdvancedMessagingService is verified)
-    Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod/advancedEmailService
-    Export:
-      Name: !Sub ${AWS::StackName}-AdvancedEmailServiceApi
-  SendEmailApi:
-    Description: SendEmail API Endpoint
-    Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod/sendEmail
-    Export:
-      Name: !Sub ${AWS::StackName}-SendEmailApi
-
   GetStandingsApi:
     Description: GetStandings API Endpoint
     Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod/getStandings
@@ -2724,7 +2349,7 @@ Outputs:
       Name: !Sub ${AWS::StackName}-SetPoolStatusClosedApi
   GetFBPUserEndpoint:
     Description: GetFBPUser API Endpoint
-    Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/getFBPUserPython
+    Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/getFBPUser
     Export:
       Name: !Sub ${AWS::StackName}-GetFBPUserHttpApi
   GetAllFBPPicksEndpoint:
@@ -2732,11 +2357,11 @@ Outputs:
     Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod/getAllFBPPicks
     Export:
       Name: !Sub ${AWS::StackName}-GetAllFBPPicksHttpApi
-  UpdateFBPUserPythonEndpoint:
-    Description: UpdateFBPUserPython API Endpoint
+  UpdateFBPUserEndpoint:
+    Description: UpdateFBPUser API Endpoint
     Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/updateFBPUser
     Export:
-      Name: !Sub ${AWS::StackName}-AddOrUpdateFBPUserPythonHttpApi
+      Name: !Sub ${AWS::StackName}-AddOrUpdateFBPUserHttpApi
   AddFBPUserEndpoint:
     Description: AddFBPUser API Endpoint
     Value: !Sub https://${FBPHttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod/addFBPUser

@@ -15,7 +15,6 @@
     if (user && user.profile && user.profile.email) {
       window.userEmail = user.profile.email;
     }
-    console.log("Authenticated user:", user);
     window.user = user;
     const { getUserStatus } = await import("/js-lib/userUtils.js");
     await getUserStatus();
@@ -49,8 +48,13 @@
     }
 
     @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
+      0% {
+        background-position: 200% 0;
+      }
+
+      100% {
+        background-position: -200% 0;
+      }
     }
 
     #picksheet table {
@@ -92,7 +96,9 @@
     }
 
     @keyframes spin {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
   </style>
   <style>
@@ -344,7 +350,10 @@
       const serviceUrl = await getServiceUrl(urlKey);
       const response = await fetch(serviceUrl, {
         method: "GET",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${user.access_token}`
+        },
       });
       if (!response.ok) {
         throw new Error(`Failed to fetch weekly schedule data with status ${response.status}`);
@@ -560,7 +569,10 @@
       const apiEndpoint = await getServiceUrl("htmlToPdf");
       const response = await fetch(apiEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          "Authorization": `Bearer ${user.access_token}`
+        },
         body: JSON.stringify({ html: buildPickSheetPdfHtml(), filename })
       });
       const data = await response.json();

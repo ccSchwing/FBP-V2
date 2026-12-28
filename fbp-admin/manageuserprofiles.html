@@ -80,6 +80,9 @@
   <script type="module">
     import { auth } from "/js/auth.js";
     await auth.ensureAuthenticated();
+    const user = await auth.getUser();
+    window.user = user;
+    console.log("Authenticated user:", user);
   </script>
   <title>Manage User Profiles</title>
   <script type="module">
@@ -94,7 +97,9 @@
         const lambdaURL = await getServiceUrl(URL_KEY);
         const response = await fetch(lambdaURL, {
           method: "GET",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json",
+            "Authorization": `Bearer ${window.user.access_token}`
+           },
         });
         if (!response.ok) {
           const errorText = await response.text();
@@ -137,11 +142,13 @@
           alert("No email provided for user profile retrieval.");
           return null;
         }
-        const URL_KEY = "getFBPUserPython";
+        const URL_KEY = "getFBPUser";
         const lambdaURL = await getServiceUrl(URL_KEY);
         response = await fetch(lambdaURL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json",
+            "Authorization": `Bearer ${window.user.access_token}`
+           },
           body: JSON.stringify({
             email: emailParam,
           }),
@@ -170,7 +177,7 @@
         return;
       }
       window.userProfileData = userProfileData || {};
-      console.log( "loadFormdata called with userProfileData:", userProfileData,);
+      console.log("loadFormdata called with userProfileData:", userProfileData,);
       let responseBody = JSON.parse(window.userProfileData.body);
       console.log("LoadFormData response body:", responseBody);
       document.getElementById("firstName").value =
@@ -242,9 +249,9 @@
       if (validationErrors.length > 0) {
         alert("Please fix the following errors:\n\n" + validationErrors.join("\n"));
         return;
-      }      
+      }
       try {
-        const lambdaURL = await getServiceUrl("updateFBPUserPython");
+        const lambdaURL = await getServiceUrl("updateFBPUser");
         const formData = new FormData(document.forms.addFBPUser);
         const existingProfile = window.userProfileData || {};
 
@@ -275,13 +282,11 @@
 
         const response = await fetch(lambdaURL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json",
+                     "Authorization": `Bearer ${window.user.access_token}` },
           body: JSON.stringify(requestPayload),
         });
-
-        // console.log( "Response headers:", Object.fromEntries(response.headers.entries()),);
         const responseData = await response.text();
-        // console.log("Parsed response data:", responseData);
 
         if (!response.ok) {
           const errorBody =
@@ -460,7 +465,7 @@
       .nav-choices {
         display: none !important;
       }
-      
+
       #email-displayName,
       .results-main,
       .results-main form,

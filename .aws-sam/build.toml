@@ -63,15 +63,6 @@ manifest_hash = ""
 packagetype = "Zip"
 functions = ["GetTeamRecords"]
 
-[function_build_definitions.1077cfcc-1cfd-4484-a332-31fb3ccf7135]
-codeuri = "/usr/local/ex/projects/FBP/src/FBPPayoutLedger/src"
-runtime = "python3.12"
-architecture = "arm64"
-handler = "FBPPayoutLedger.lambda_handler"
-manifest_hash = ""
-packagetype = "Zip"
-functions = ["FBPPayoutLedger"]
-
 [function_build_definitions.aaf336f7-14df-4665-b692-0728640556c6]
 codeuri = "/usr/local/ex/projects/FBP/src/GenerateSpreads/src"
 runtime = "python3.12"
@@ -135,15 +126,6 @@ manifest_hash = ""
 packagetype = "Zip"
 functions = ["AdvancedMessagingService"]
 
-[function_build_definitions.900c0422-7339-43a5-b5e9-86fa051075a6]
-codeuri = "/usr/local/ex/projects/FBP/src/AdvancedEmailService/src"
-runtime = "python3.12"
-architecture = "arm64"
-handler = "AdvancedEmailService.lambda_handler"
-manifest_hash = ""
-packagetype = "Zip"
-functions = ["AdvancedEmailService"]
-
 [function_build_definitions.70c3e50c-2b28-4963-ac0c-35077faacd7f]
 codeuri = "/usr/local/ex/projects/FBP/src/GetUserStatus/src"
 runtime = "python3.12"
@@ -170,24 +152,6 @@ handler = "GetSchedule.lambda_handler"
 manifest_hash = ""
 packagetype = "Zip"
 functions = ["GetSchedule"]
-
-[function_build_definitions.c43e14d7-1930-4de8-8f3f-a5810fcc0349]
-codeuri = "/usr/local/ex/projects/FBP/src/ResetDBs/src"
-runtime = "python3.12"
-architecture = "arm64"
-handler = "ResetDBs.lambda_handler"
-manifest_hash = ""
-packagetype = "Zip"
-functions = ["ResetDBs"]
-
-[function_build_definitions.be1c92f6-d443-4c2e-a8f7-46b3903fc4b0]
-codeuri = "/usr/local/ex/projects/FBP/src/SendEmail/src"
-runtime = "python3.12"
-architecture = "arm64"
-handler = "SendEmail.lambda_handler"
-manifest_hash = ""
-packagetype = "Zip"
-functions = ["SendEmail"]
 
 [function_build_definitions.cf2f9719-ef4e-4856-8594-44f8a9fa915d]
 codeuri = "/usr/local/ex/projects/FBP/src/GetStandings/src"
@@ -322,7 +286,7 @@ architecture = "arm64"
 handler = "AddOrUpdateFBPUser.lambda_handler"
 manifest_hash = ""
 packagetype = "Zip"
-functions = ["UpdateFBPUserPython", "AddFBPUser"]
+functions = ["UpdateFBPUser", "AddFBPUser"]
 
 [function_build_definitions.4ead9f16-1819-419c-a824-c771b0feb606]
 codeuri = "/usr/local/ex/projects/FBP/src/GetFBPPicks/src"

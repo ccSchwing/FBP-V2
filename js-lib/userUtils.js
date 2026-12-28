@@ -19,7 +19,6 @@
           throw new Error("Network response was not ok");
         }
         const userData = await response.json();
-        console.log("userData:", userData);
         if (userData.isAccountLocked) {
           alert("Your account is locked. Please contact fbpadmin@my-fbp.com for assistance.");
           location.replace("/signout.html");
