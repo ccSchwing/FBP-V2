@@ -138,7 +138,7 @@ def do_openPool():
         BC.add_block(data = "invoke_update_weekly_results completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         invoke_update_total_correct_and_incorrect_picks()
         BC.add_block(data = "invoke_update_total_correct_and_incorrect_picks completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
-        invoke_advanced_messaging_service("winner")
+        invoke_advanced_messaging_service("weeklywinner")
         BC.add_block(data = "invoke_advanced_messaging_service completed", week=weekStr, email="fbpadmin@my-fbp.com", event="openPool")
         set_pool_open()
         ##
@@ -565,6 +565,7 @@ def invoke_advanced_messaging_service(msgType):
     def create_message_event(messaging_data):
 
             return {
+                "invoking_service": "OpenPool",
                 "version": "2.0",
                 "routeKey": "POST /advanced-messaging",
                 "rawPath": "/advanced-messaging",
@@ -591,27 +592,28 @@ def invoke_advanced_messaging_service(msgType):
     message_data = {}
     if msgType not in ["picksheet", "weeklywinner"]:
         raise ValueError(f"Invalid message type: {msgType}")
-    if msgType == "picksheet":
-        message_data = {"channel": "sms", "message_type": "picksheet"}
-    sendMessageEvent = create_message_event(message_data)
-    response = lambda_client.invoke(
-            FunctionName=sendMessageFunction,
-            InvocationType="RequestResponse",
-            Payload=json.dumps(sendMessageEvent),
-        )
-    result = json.loads(response["Payload"].read())
-    if not result.get("success"):
-        raise RuntimeError(f"SendMessage (email/picksheet) failed: {result.get('error')}")
+    # sendMessageEvent = create_message_event(message_data)
+    # logger.info(f"Sending message with event: {sendMessageEvent}")
+    # response = lambda_client.invoke(
+    #         FunctionName=sendMessageFunction,
+    #         InvocationType="RequestResponse",
+    #         Payload=json.dumps(sendMessageEvent),
+    #     )
+    # result = json.loads(response["Payload"].read())
+    # if not result.get("success"):
+    #     raise RuntimeError(f"SendMessage (email/picksheet) failed: {result.get('error')}")
 
-    logging.info(f"SendMessage Response: {response}")
-    BC.add_block(
-        data=f"SendMessage Response: {response}",
-        week=str(getCurrentWeek() or "0"),
-        email="fbpadmin@my-fbp.com",
-        event="openPool",
-    )
-    if msgType == "winner":
+    # logging.info(f"SendMessage Response: {response}")
+    # BC.add_block(
+    #     data=f"SendMessage Response: {response}",
+    #     week=str(getCurrentWeek() or "0"),
+    #     email="fbpadmin@my-fbp.com",
+    #     event="openPool",
+    # )
+    if msgType == "weeklywinner":
         message_data = {"channel": "email", "message_type": "weeklywinner"}
+    if msgType == "picksheet":
+        message_data = {"channel": "email", "message_type": "picksheet"}
     sendMessageEvent = create_message_event(message_data)
     response = lambda_client.invoke(
             FunctionName=sendMessageFunction,

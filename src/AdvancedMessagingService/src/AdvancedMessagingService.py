@@ -163,6 +163,7 @@ class EmailService:
         data: Dict[str, Any],
         reply_to: Optional[str] = None,
         tags: Optional[Dict[str, str]] = None,
+        caller: Optional[str] = None,
     ) -> MessagingResponse:
         s3 = boto3.client("s3")
         try:
@@ -216,7 +217,7 @@ class EmailService:
                     week = getCurrentWeek()
                     if week is None:
                         raise ValueError("Current week could not be determined")
-                    week = week + 1
+                    # week = week + 1
                     if not week:
                         raise ValueError("Current week could not be determined")
                     users = self._get_bulk_users("emailPickSheet", channel="email")
@@ -763,6 +764,7 @@ class SMSService:
         self,
         message_type: str,
         channel: str,
+        caller: Optional[str],
         recipient: Optional[str],
         data: Dict[str, Any],
     ) -> MessagingResponse:
@@ -1142,6 +1144,7 @@ def lambda_handler(event: Dict[str, Any], context) -> Dict[str, Any]:
                 reply_to=payload.get("reply_to"),
                 tags=payload.get("tags"),
                 channel=channel,
+                caller=payload.get("invoking_service")  
             )
         # else:
         #     result = sms_service.send(
