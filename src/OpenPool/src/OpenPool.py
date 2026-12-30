@@ -236,6 +236,7 @@ def open_pool_status_check():
 # This function creates the csv file in s3 that is needed to calculate the weekly results.
 ##
 def invoke_settle_final_scores():
+    week = getCurrentWeek()
     powertools_event = {
         "version": "2.0",
         "routeKey": "GET /settleFinalScores",
@@ -266,13 +267,20 @@ def invoke_settle_final_scores():
         InvocationType="RequestResponse",
         Payload=json.dumps(powertools_event),
     )
+    body = json.loads(response.get("Payload").read())
+    logging.info(
+        "SettleFinalScores response: message=%s, recordsProcessed=%s, Week=%s",
+        body.get("message"),
+        body.get("recordsProcessed"),
+        body.get("Week"),
+    )
     if response.get("StatusCode") == 200:
         logging.info(
-            f"SettleFinalScores succeeded for the current week: {response.get('week')}."
+            f"SettleFinalScores succeeded for the current week: {week}."
         )
         BC.add_block(
-            data=f"SettleFinalScores succeeded for the current week: {response.get('week')}.",
-            week=str(response.get("week") or getCurrentWeek() or "0"),
+            data=f"SettleFinalScores succeeded for the current week: {week}.",
+            week=str(week),
             email="fbpadmin@my-fbp.com",
             event="openPool",
         )
@@ -297,6 +305,7 @@ def invoke_settle_final_scores():
     # start making their picks for the new week.
     ##
 def invoke_import_spreads_and_final_scores():
+    week = getCurrentWeek()
     powertools_event = {
         "version": "2.0",
         "routeKey": "GET /importSpreadsAndFinalScores",
@@ -328,28 +337,37 @@ def invoke_import_spreads_and_final_scores():
         InvocationType="RequestResponse",
         Payload=json.dumps(powertools_event),
     )
-    if response.get("StatusCode") == 200:
+    result = json.loads(response["Payload"].read())
+    body = json.loads(result["body"]) if isinstance(result.get("body"), str) else result.get("body", {})
+    logging.info(f"ImportSpreadsAndFinalScores Response: {result}")
+    logging.info(
+        "ImportSpreadsAndFinalScores body: message=%s, recordsProcessed=%s, Week=%s",
+        body.get("message"),
+        body.get("recordsProcessed"),
+        body.get("Week"),
+    )
+    if response.get("StatusCode") == 200 and result.get("statusCode") in (200, 202):
         logging.info(
-            f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {response.get('Week')}."
+            f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {week}."
         )
-        recordsProcessed = response.get("recordsProcessed")
+        recordsProcessed = body.get("recordsProcessed")
         BC.add_block(
-            data=f"ImportSpreadsAndFinalScores succeeded: {recordsProcessed} records processed, pool is now open for the new week: {response.get('Week')}.",
-            week=str(response.get("Week") or getCurrentWeek() or "0"),
+            data=f"ImportSpreadsAndFinalScores succeeded: {recordsProcessed} records processed, pool is now open for the new week: {week}.",
+            week=str(week),
             email="fbpadmin@my-fbp.com",
             event="openPool",
         )
     else:
         logging.error(
-            f"ImportSpreadsAndFinalScores failed with status code: {response.get('StatusCode')}"
+            f"ImportSpreadsAndFinalScores failed with status code: {result.get('statusCode', response.get('StatusCode'))}"
         )
         BC.add_block(
-            data=f"ImportSpreadsAndFinalScores failed with status code: {response.get('StatusCode')}.",
-            week=str(getCurrentWeek() or "0"),
+            data=f"ImportSpreadsAndFinalScores failed with status code: {result.get('statusCode', response.get('StatusCode'))}.",
+            week=str(week),
             email="fbpadmin@my-fbp.com",
             event="openPool",
         )
-        raise RuntimeError(f"ImportSpreadsAndFinalScores failed with status code: {response.get('StatusCode')}")
+        raise RuntimeError(f"ImportSpreadsAndFinalScores failed with status code: {result.get('statusCode', response.get('StatusCode'))}")
 def invoke_calc_weekly_results():
     powertools_event = {
         "version": "2.0",
@@ -761,27 +779,31 @@ def import_spreads_and_final_scores_for_new_week():
         InvocationType="RequestResponse",
         Payload=json.dumps(powertools_event),
     )
-    if response.get("StatusCode") == 200:
+    result = json.loads(response["Payload"].read())
+    body = json.loads(result["body"]) if isinstance(result.get("body"), str) else result.get("body", {})
+    logging.info(f"ImportSpreadsAndFinalScores (new week) Response: {result}")
+    if response.get("StatusCode") == 200 and result.get("statusCode") in (200, 202):
+        result_week = body.get("Week")
         logging.info(
-            f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {response.get('Week')}."
+            f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {result_week}."
         )
         BC.add_block(
-            data=f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {response.get('Week')}.",
-            week=str(response.get("Week") or getCurrentWeek() or "0"),
+            data=f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {result_week}.",
+            week=str(result_week or getCurrentWeek() or "0"),
             email="fbpadmin@my-fbp.com",
             event="openPool",
         )
     else:
         logging.error(
-            f"ImportSpreadsAndFinalScores failed with status code: {response.get('StatusCode')}"
+            f"ImportSpreadsAndFinalScores failed with status code: {result.get('statusCode', response.get('StatusCode'))}"
         )
         BC.add_block(
-            data=f"ImportSpreadsAndFinalScores failed with status code: {response.get('StatusCode')}.",
+            data=f"ImportSpreadsAndFinalScores failed with status code: {result.get('statusCode', response.get('StatusCode'))}.",
             week=str(getCurrentWeek() or "0"),
             email="fbpadmin@my-fbp.com",
             event="openPool",
         )
-        raise RuntimeError(f"ImportSpreadsAndFinalScores (new week) failed with status code: {response.get('StatusCode')}")
+        raise RuntimeError(f"ImportSpreadsAndFinalScores (new week) failed with status code: {result.get('statusCode', response.get('StatusCode'))}")
 
 @app.post("/generatePicksheetPdf")
 def generatePicksheetPdf():

@@ -39,6 +39,9 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import logging
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
 from datetime import datetime, timezone
@@ -464,18 +467,33 @@ def lambda_handler(event: dict, context) -> dict:
 
     key = schedule_key(week)
 
-    print(f"Settling week {week}: s3://{S3_BUCKET}/{key}")
+    logger.info(f"Settling week {week}: s3://{S3_BUCKET}/{key}")
 
     try:
         # 1. Read the frozen CSV
         rows, fieldnames = read_csv_from_s3(S3_BUCKET, key)
-        print(f"  read {len(rows)} row(s)")
+        logger.info(f"  read {len(rows)} row(s)")
 
         already = sum(1 for r in rows
                       if str(r.get('AwayScore', '')).strip() not in ('', '0')
                       or str(r.get('HomeScore', '')).strip() not in ('', '0'))
         if already:
-            print(f"  note: {already} row(s) already carry non-zero scores")
+            logger.info(f"  note: {already} row(s) already carry non-zero scores")
+        if len(rows) == 0:
+            return {'statusCode': 400,
+                    'body': json.dumps({'error': 'no rows to settle'})}
+        if len(rows) == already:
+            logger.info(f"  all {len(rows)} rows already have scores -- returning now.")
+            return {
+            'statusCode': 200,
+            'body': json.dumps({
+                'week': week,
+                's3Key': key,
+                'rows': len(rows),
+                'resolved': len(rows),
+                'message': 'all rows already have scores',
+            }),
+        }
 
         # 2. Fetch final scores
         api_key_json = get_endzone_api_key()
@@ -483,19 +501,18 @@ def lambda_handler(event: dict, context) -> dict:
         score_games = fetch_week_games(api_key, week)
         finals = sum(1 for g in score_games
                      if (g.get('status') or '').upper() == 'FINAL')
-        print(f"  endzone: {len(score_games)} game(s), {finals} final "
-              f"(cost {ENDZONE_COST} credits)")
+        logger.info(f"  endzone: {len(score_games)} game(s), {finals} final "
+                    f"(cost {ENDZONE_COST} credits)")
 
         # 3. Patch the rows (grades ATS winner based on frozen Spread/Underdog)
         rows, problems, unresolved = settle_rows(rows, score_games, week)
-        print(f"  resolved {len(rows) - len(unresolved)}/{len(rows)} row(s)")
+        logger.info(f"  resolved {len(rows) - len(unresolved)}/{len(rows)} row(s)")
 
         for problem in problems:
-            print(f"  PROBLEM {problem}", file=sys.stderr)
+            logger.error(f"  PROBLEM {problem}")
 
         if unresolved and not allow_partial:
-            print(f"  refusing to write: {len(unresolved)} unresolved row(s)",
-                  file=sys.stderr)
+            logger.error(f"  refusing to write: {len(unresolved)} unresolved row(s)")
             return {
                 'statusCode': 409,
                 'body': json.dumps({
@@ -521,7 +538,7 @@ def lambda_handler(event: dict, context) -> dict:
 
         # 4. Overwrite the same key
         written = write_csv_to_s3(S3_BUCKET, key, rows, fieldnames)
-        print(f"  wrote {written} bytes to s3://{S3_BUCKET}/{key}")
+        logger.info(f"  wrote {written} bytes to s3://{S3_BUCKET}/{key}")
 
         return {
             'statusCode': 200,
@@ -537,7 +554,7 @@ def lambda_handler(event: dict, context) -> dict:
         }
 
     except SettlementError as exc:
-        print(f"Settlement failed: {exc}", file=sys.stderr)
+        logger.error(f"Settlement failed: {exc}")
         return {'statusCode': 502,
                 'body': json.dumps({'error': str(exc)})}
 

@@ -49,7 +49,6 @@ def importSpreadsAndFinalScores(event, context):
         logger.info("Starting to process spreads data and update DynamoDB")
         fbpLog("fbpadmin@my-fbp.com", "ImportSpreads", f"Starting to process spreads data from {csvKey} and update DynamoDB", "INFO")
         fbpLog("fbpadmin@my-fbp.com", "ImportSpreads", f"Retrieved spreads data from {csvKey}", "INFO")
-        fbpLog("fbpadmin@my-fbp.com", "ImportSpreads", f"Starting to process spreads data from {csvKey} and update DynamoDB", "INFO")
 
 
         content = response['Body'].read().decode('utf-8')
