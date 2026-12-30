@@ -540,11 +540,6 @@ class EmailService:
         week = getCurrentWeek()
         if week is None:
             raise ValueError("Current week could not be determined")
-        week = week + 1
-        ##
-        # add one to the current week to get the correct week for picks
-        ##
-        week = week
         subject = f"{self.company_name} Is Open for Picks for week {week}."
         html = f"""
         <html><body>

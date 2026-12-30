@@ -65,6 +65,8 @@
         } else {
             console.log("User is Admin");
         }
+        const user = await auth.getUser();  
+        window.user = user;
     </script>
     <script type="module">
         import { getServiceUrl } from "/js-lib/urlConfig.js";
@@ -85,7 +87,7 @@
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
-                        "Authorization": `Bearer ${await auth.getToken()}`
+                        "Authorization": `Bearer ${window.user.access_token}`
                     },
                     body: JSON.stringify(payload),
                 });

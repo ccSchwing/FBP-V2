@@ -3,6 +3,7 @@ import json
 import os
 import logging
 from botocore.exceptions import ClientError
+# from numpy i`mport record
 from FBPLib.getCurrentWeek import getCurrentWeek
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
@@ -331,8 +332,9 @@ def invoke_import_spreads_and_final_scores():
         logging.info(
             f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {response.get('Week')}."
         )
+        recordsProcessed = response.get("recordsProcessed")
         BC.add_block(
-            data=f"ImportSpreadsAndFinalScores succeeded, pool is now open for the new week: {response.get('Week')}.",
+            data=f"ImportSpreadsAndFinalScores succeeded: {recordsProcessed} records processed, pool is now open for the new week: {response.get('Week')}.",
             week=str(response.get("Week") or getCurrentWeek() or "0"),
             email="fbpadmin@my-fbp.com",
             event="openPool",

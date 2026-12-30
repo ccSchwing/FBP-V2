@@ -118,7 +118,8 @@ def importSpreadsAndFinalScores(event, context):
             'statusCode': 200,
             'body': json.dumps({
                 'message': f'Successfully imported spreads data from {csvKey} and updated DynamoDB',
-                'recordsProcessed': len(spreads_data)
+                'recordsProcessed': len(spreads_data),
+                'Week': week
             })
         }
     except ClientError as e:

@@ -169,7 +169,7 @@ def _set_pool_status(create_next_week, poolAction, forced_pool_open=None):
             return {
                 'statusCode': 200,
                 'body': json.dumps({
-                    'week': week,
+                    'Week': week,
                     'poolOpen': updated_pool_open,
                     'resultsCalculated': response['Item'].get('resultsCalculated')
                 })
