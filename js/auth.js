@@ -32,7 +32,7 @@ const debug = initializeDebugging(userManager)
 
 // Log OIDC events for debugging
 userManager.events.addUserLoaded((user) => {
-  console.log("[User Loaded] Token refreshed successfully", user)
+  // console.log("[User Loaded] Token refreshed successfully", user)
   updateLoginStatus()
 })
 
