@@ -150,6 +150,7 @@ def getWeeklyResults():
             userItem = userResponse.get('Item')
             if userItem and userItem.get('userType') == 'user':
                 user['displayName'] = userItem.get('displayName', 'Unknown User')
+                user['profilePicture'] = userItem.get('profilePicture', '')
                 userPicks.append(user)
             # Skip of userType is not 'user'
         sortedPicks=sortWeeklyResults(picks=userPicks)

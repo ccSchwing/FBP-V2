@@ -103,6 +103,8 @@ def getFBPUser():
                 'isPaidUser': item.get('isPaidUser'),
                 'mobile_number': item.get('mobile_number'),
                 'sms_verification_status': item.get('sms_verification_status'),
+                'profileUuid': item.get('profileUuid'),
+                'profilePicture': item.get('profilePicture'),
                 },default=decimal_default)
             }
     else:

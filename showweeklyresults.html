@@ -15,6 +15,18 @@
     #resultsTable tbody tr:hover {
       background-color: #f5f5f5;
     }
+
+    #resultsTable th:first-child,
+    #resultsTable td:first-child {
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    #resultsTable td:first-child img {
+      display: block;
+      margin: 0 auto;
+      object-fit: cover;
+    }
   </style>
 
   <script type="module">
@@ -178,6 +190,7 @@
       <table id="resultsTable">
         <thead>
           <tr>
+            <th>Profile Pic</th>
             <th>DisplayName</th>
             <th>Wins</th>
             <th>Losses</th>
@@ -196,6 +209,27 @@
             console.log("Populating results table with data:", results);
             results.forEach((result) => {
               var row = document.createElement("tr");
+              const profilePictureCell = document.createElement("td");
+              profilePictureCell.textContent = result.profilePicture || '';
+              if (result.profilePicture) {
+                const img = document.createElement("img");
+                img.src = result.profilePicture;
+                img.alt = "";
+                img.style.width = "64px";
+                img.style.height = "64px";
+                img.style.borderRadius = "50%";
+                profilePictureCell.innerHTML = "";
+                profilePictureCell.appendChild(img);
+              }
+              else {
+                profilePictureCell.textContent = '';
+                const img = document.createElement("img");
+                img.src = '/images/unknown-person.png'; // Path to a default profile picture
+                img.alt = "";
+                img.style.width = "64px";
+                img.style.height = "64px";
+                profilePictureCell.appendChild(img);
+              }
               const displayNameCell = document.createElement("td");
               displayNameCell.textContent = result.displayName;
               const winsCell = document.createElement("td");
@@ -208,6 +242,7 @@
                 overallWinstotal = result.correctpicks;
                 row.style.borderLeft = '6px solid #ffd700'; // Gold for 1st place
                 row.style.backgroundColor = 'lightblue';
+                row.appendChild(profilePictureCell);
                 row.appendChild(displayNameCell);
                 row.appendChild(winsCell);
                 row.appendChild(lossesCell);
@@ -222,6 +257,7 @@
                   row.style.borderLeft = '6px solid #c0c0c0'; // Silver for 2nd place
                   row.style.backgroundColor = 'lightgray';
                 }
+                row.appendChild(profilePictureCell);
                 row.appendChild(displayNameCell);
                 row.appendChild(winsCell);
                 row.appendChild(lossesCell);
@@ -231,6 +267,7 @@
               if (count == 3) {
                 row.style.borderLeft = '6px solid #CD7F32';
                 row.style.backgroundColor = 'lightyellow';
+                row.appendChild(profilePictureCell);
                 row.appendChild(displayNameCell);
                 row.appendChild(winsCell);
                 row.appendChild(lossesCell);
@@ -238,6 +275,7 @@
               }
               if (count > 3) {
                 row.style.borderLeft = '6px solid transparent';
+                row.appendChild(profilePictureCell);
                 row.appendChild(displayNameCell);
                 row.appendChild(winsCell);
                 row.appendChild(lossesCell);

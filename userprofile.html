@@ -145,6 +145,23 @@
       outline-offset: 2px;
       border-color: #1f8f3a;
     }
+    .profile-picture-section {
+      margin-bottom: 1.25rem;
+    }
+    .profile-picture-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #dfe8df;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .profile-picture-message {
+      min-height: 1.2em;
+      color: #4c5a4c;
+      font-size: 0.9rem;
+    }
   </style>
 
   <link rel="stylesheet" type="text/css" href="/css/styles.css" />
@@ -163,8 +180,10 @@
   <title>View/Mod My Profile</title>
   <script type="module">
     import { getServiceUrl } from "/js-lib/urlConfig.js";
+    import { initProfilePicturePicker } from "/js-lib/profileUtils.js";
 
     let email = null;
+    let profilePicturePicker = null;
     /*
     let originalMobileNumberDigits = "";
 
@@ -240,6 +259,9 @@
       document.getElementById("lastName").value = responseBody.lastName || "";
       document.getElementById("displayName").value =
         responseBody.displayName || "";
+      if (profilePicturePicker) {
+        profilePicturePicker.setPreview(responseBody.profilePicture || "");
+      }
       // Comment out the payment method section
       // const paymentMethod = responseBody.paymentMethod || "";
       // const paymentRadioButtons = document.querySelectorAll(
@@ -347,6 +369,16 @@
           throw new Error("No authenticated user email found for update");
         }
         const existingProfile = window.userProfileData || {};
+        let existingProfileBody = {};
+        try {
+          existingProfileBody = existingProfile.body
+            ? JSON.parse(existingProfile.body)
+            : {};
+        } catch {
+          existingProfileBody = {};
+        }
+        const selectedProfileThumbnail =
+          profilePicturePicker?.getSelectedThumbnail() || null;
 
         const requestPayload = {
           email: resolvedEmail, // Use resolved email for update
@@ -354,6 +386,9 @@
           lastName: formData.get("lastName"),
           email: resolvedEmail,
           displayName: formData.get("displayName"),
+          profileUuid: existingProfileBody.profileUuid || "",
+          profilePictureData: selectedProfileThumbnail?.dataUrl || null,
+          profilePictureMimeType: selectedProfileThumbnail?.mimeType || null,
           // paymentMethod:
           //   document.querySelector('input[name="paymentMethod"]:checked')
           //     ?.value || "",
@@ -412,6 +447,7 @@
             ? responseData
             : JSON.stringify(responseData);
         alert("User updated successfully!");
+        await getUserProfile();
       } catch (error) {
         console.error("Error:", error);
         alert(error.message || "Update failed. Please contact fbpadmin@my-fbp.com " + (error.message || error));
@@ -419,6 +455,11 @@
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
+      profilePicturePicker = initProfilePicturePicker({
+        previewId: "profilePicturePreview",
+        inputId: "profilePictureInput",
+        messageId: "profilePictureMessage",
+      });
       userProfileData = await getUserProfile();
       console.log("Profile data retrieved:", userProfileData);
     });
@@ -460,6 +501,14 @@
       <form name="addFBPUser" autocomplete="off" data-lpignore="true">
         <input type="text" name="fake-username" autocomplete="username" tabindex="-1" aria-hidden="true"
           style="position: absolute; left: -9999px" />
+        <div class="profile-picture-section">
+          <label for="profilePictureInput" style="display:block; margin-bottom:0.25em; font-weight:500;">
+            Profile Picture
+          </label>
+          <img id="profilePicturePreview" class="profile-picture-preview" alt="Profile picture preview" />
+          <input type="file" name="profilePicture" id="profilePictureInput" accept="image/jpeg,image/png" />
+          <div id="profilePictureMessage" class="profile-picture-message" aria-live="polite"></div>
+        </div>
         <div class="profile-text-field">
           <label for="firstName">First Name:</label>
           <input type="text" name="firstName" id="firstName" autocomplete="off" autocorrect="off" autocapitalize="off"

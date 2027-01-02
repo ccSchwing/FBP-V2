@@ -2,6 +2,9 @@ import json
 import os
 import boto3
 import logging
+import uuid
+import base64
+import binascii
 from botocore.exceptions import ClientError
 from aws_lambda_powertools.event_handler import APIGatewayHttpResolver, Response
 from aws_lambda_powertools.event_handler.api_gateway import CORSConfig
@@ -22,6 +25,7 @@ logger.info(f"Using DynamoDB table: {USERS_TABLE_NAME}")  # Log the table name b
 
 PICKS_TABLE_NAME = os.environ.get('FBPPicksTableName', 'FBP-Picks')
 logger.info(f"Using DynamoDB table: {PICKS_TABLE_NAME}")  # Log the table name being used
+S3_BUCKET_NAME = os.environ.get('S3BucketName', 'my-fbp.com')
 fbpLog("fbpadmin@my-fbp.com", "AddOrUpdateFBPUser", f"Using DynamoDB table: {PICKS_TABLE_NAME}", "INFO")
 
 cors_config = CORSConfig(
@@ -99,7 +103,16 @@ def updateFBPUser():
             })
         )
 
-    item = updateFBPUserData(request_body)
+    try:
+        item = updateFBPUserData(request_body)
+    except ValueError as error:
+        return Response(
+            status_code=400,
+            body=json.dumps({
+                'error': str(error),
+                'message': str(error),
+            })
+        )
     
     if item:
         fbpLog("fbpadmin@my-fbp.com", "UpdateFBPUser", f"Updated user data for email: {email}: request_body: {json.dumps(request_body, default=str)}", "INFO")
@@ -113,7 +126,9 @@ def updateFBPUser():
             'emailPickSheet': item.get('emailPickSheet'),
             'emailReminders': item.get('emailReminders'),
             'firstName': item.get('firstName'),
-            'lastName': item.get('lastName')
+            'lastName': item.get('lastName'),
+            'profileUuid': item.get('profileUuid'),
+            'profilePicture': item.get('profilePicture')
         }
         return Response(
             status_code=200,
@@ -183,10 +198,68 @@ def addFBPUser():
 
         
 
+def _decode_profile_thumbnail(request_body):
+    data_url = request_body.get('profilePictureData')
+    mime_type = request_body.get('profilePictureMimeType')
+    if not data_url:
+        return None
+
+    expected_prefixes = {
+        'image/jpeg': 'data:image/jpeg;base64,',
+        'image/png': 'data:image/png;base64,',
+    }
+    if mime_type not in expected_prefixes:
+        raise ValueError('Profile picture must be a JPEG or PNG.')
+    if not isinstance(data_url, str) or not data_url.startswith(expected_prefixes[mime_type]):
+        raise ValueError('Invalid profile picture data.')
+
+    encoded = data_url.split(',', 1)[1]
+    try:
+        image_bytes = base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError) as error:
+        raise ValueError('Invalid profile picture data.') from error
+    if len(image_bytes) > 5 * 1024 * 1024:
+        raise ValueError('Profile picture must be 5 MB or smaller.')
+    return mime_type, image_bytes
+
+
+def _valid_uuid(value):
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = uuid.UUID(value)
+        if str(parsed) != value.lower():
+            return None
+        return str(parsed)
+    except (ValueError, AttributeError):
+        return None
+
+
 def updateFBPUserData(request_body):
     dynamodb = boto3.resource('dynamodb')  # type: ignore
     table = dynamodb.Table(USERS_TABLE_NAME)
     try:
+        existing_response = table.get_item(Key={'email': request_body.get('email')})
+        existing_item = existing_response.get('Item', {})
+        profile_uuid = _valid_uuid(existing_item.get('profileUuid'))
+        if not profile_uuid:
+            profile_uuid = _valid_uuid(request_body.get('profileUuid')) or str(uuid.uuid4())
+
+        profile_picture = existing_item.get('profilePicture')
+        decoded_profile = _decode_profile_thumbnail(request_body)
+        if decoded_profile:
+            mime_type, image_bytes = decoded_profile
+            extension = 'jpg' if mime_type == 'image/jpeg' else 'png'
+            profile_key = f"images/{profile_uuid}.{extension}"
+            boto3.client('s3').put_object(
+                Bucket=S3_BUCKET_NAME,
+                Key=profile_key,
+                Body=image_bytes,
+                ContentType=mime_type,
+                CacheControl='public, max-age=300',
+            )
+            profile_picture = f"/{profile_key}"
+
         response = table.update_item(
             Key={
                 'email': request_body.get('email')
@@ -203,7 +276,9 @@ def updateFBPUserData(request_body):
                 "smsGridSheet = :smsGridSheet, "
                 "firstName = :firstName, "
                 "lastName = :lastName, "
-                "defaultTieBreaker = :defaultTieBreaker",
+                "defaultTieBreaker = :defaultTieBreaker, "
+                "profileUuid = :profileUuid, "
+                "profilePicture = :profilePicture",
             ExpressionAttributeValues={
                 ':defaultAlgorithm': request_body.get('defaultAlgorithm'),
                 ':defaultTieBreaker': request_body.get('defaultTieBreaker'),
@@ -216,7 +291,9 @@ def updateFBPUserData(request_body):
                 ':smsPickSheet': bool(request_body.get('smsPickSheet')),
                 ':smsGridSheet': bool(request_body.get('smsGridSheet')),
                 ':firstName': request_body.get('firstName'),
-                ':lastName': request_body.get('lastName')
+                ':lastName': request_body.get('lastName'),
+                ':profileUuid': profile_uuid,
+                ':profilePicture': profile_picture
             },
         )
         # Now update the FBP_PICKS_TABLE_NAME with the new displayName if it has changed.
@@ -238,6 +315,8 @@ def updateFBPUserData(request_body):
         # Retrieve the updated item to return
         get_response = table.get_item(Key={'email': request_body.get('email')})
         return get_response.get('Item')
+    except ValueError:
+        raise
     except ClientError as e:
         logger.error(f"DynamoDB Error: {e}")
         fbpLog("fbpadmin@my-fbp.com", "UpdateFBPUser", f"DynamoDB Error: {e}", "ERROR")
@@ -251,6 +330,7 @@ def updateFBPUserData(request_body):
 def addFBPUserData(request_body):
     dynamodb = boto3.resource('dynamodb')
     table = dynamodb.Table(USERS_TABLE_NAME)
+    profile_uuid = _valid_uuid(request_body.get('profileUuid')) or str(uuid.uuid4())
     ##
     # Check to see ifi the user already exists in the FBP_USERS_TABLE_NAME.  If so, return an error.
     ##
@@ -285,7 +365,9 @@ def addFBPUserData(request_body):
                 'isAccountLocked': bool(request_body.get('isAccountLocked')),
                 'isAdmin': bool(request_body.get('isAdmin')),
                 'userType': request_body.get('userType'),
-                'isPaidUser': bool(request_body.get('isPaidUser'))
+                'isPaidUser': bool(request_body.get('isPaidUser')),
+                'profileUuid': profile_uuid,
+                'profilePicture': request_body.get('profilePicture')
             }
         )
     except ClientError as e:
@@ -331,7 +413,9 @@ def addFBPUserData(request_body):
                 'isAccountLocked': request_body.get('isAccountLocked'),
                 'isAdmin': request_body.get('isAdmin'),
                 'userType': request_body.get('userType'),
-                'isPaidUser': request_body.get('isPaidUser')
+                'isPaidUser': request_body.get('isPaidUser'),
+                'profileUuid': profile_uuid,
+                'profilePicture': request_body.get('profilePicture')
             })
         )
     except ClientError as e:
