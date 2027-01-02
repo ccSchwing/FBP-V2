@@ -2021,6 +2021,8 @@ Resources:
             TableName: !Sub "${Year}-FBP-Users"
         - DynamoDBCrudPolicy:
             TableName: !Sub "${Year}-FBP-Picks"
+        - S3CrudPolicy:
+            BucketName: !Ref S3BucketName
         - DynamoDBReadPolicy:
             TableName: !Sub "${Year}-FBP-Config"
         - DynamoDBCrudPolicy:
@@ -2031,6 +2033,7 @@ Resources:
           FBPLogsTableName: !Sub "${Year}-Log"
           FBPConfigTableName: !Sub "${Year}-FBP-Config"
           FBPPicksTableName: !Sub "${Year}-FBP-Picks"
+          S3BucketName: !Ref S3BucketName
       Events:
         UpdateFBPUser:
           Type: HttpApi
@@ -2056,6 +2059,8 @@ Resources:
             TableName: !Sub "${Year}-FBP-Users"
         - DynamoDBCrudPolicy:
             TableName: !Sub "${Year}-FBP-Picks"
+        - S3CrudPolicy:
+            BucketName: !Ref S3BucketName
         - DynamoDBReadPolicy:
             TableName: !Sub "${Year}-FBP-Config"
         - DynamoDBCrudPolicy:
@@ -2066,6 +2071,7 @@ Resources:
           FBPPicksTableName: !Sub "${Year}-FBP-Picks"
           FBPLogsTableName: !Sub "${Year}-Log"
           FBPConfigTableName: !Sub "${Year}-FBP-Config"
+          S3BucketName: !Ref S3BucketName
       Events:
         AddFBPUser:
           Type: HttpApi

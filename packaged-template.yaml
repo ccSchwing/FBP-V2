@@ -2547,6 +2547,9 @@ Resources:
       - DynamoDBCrudPolicy:
           TableName:
             Fn::Sub: ${Year}-FBP-Picks
+      - S3CrudPolicy:
+          BucketName:
+            Ref: S3BucketName
       - DynamoDBReadPolicy:
           TableName:
             Fn::Sub: ${Year}-FBP-Config
@@ -2563,6 +2566,8 @@ Resources:
             Fn::Sub: ${Year}-FBP-Config
           FBPPicksTableName:
             Fn::Sub: ${Year}-FBP-Picks
+          S3BucketName:
+            Ref: S3BucketName
       Events:
         UpdateFBPUserPython:
           Type: HttpApi
@@ -2589,6 +2594,9 @@ Resources:
       - DynamoDBCrudPolicy:
           TableName:
             Fn::Sub: ${Year}-FBP-Picks
+      - S3CrudPolicy:
+          BucketName:
+            Ref: S3BucketName
       - DynamoDBReadPolicy:
           TableName:
             Fn::Sub: ${Year}-FBP-Config
@@ -2605,6 +2613,8 @@ Resources:
             Fn::Sub: ${Year}-Log
           FBPConfigTableName:
             Fn::Sub: ${Year}-FBP-Config
+          S3BucketName:
+            Ref: S3BucketName
       Events:
         AddFBPUser:
           Type: HttpApi
